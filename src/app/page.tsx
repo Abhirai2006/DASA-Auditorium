@@ -1,6 +1,5 @@
-import Curtain from "@/components/Curtain";
 import Header from "@/components/Header";
-import Hero from "@/components/Hero";
+import Journey from "@/components/journey/Journey";
 import About, { Marquee } from "@/components/About";
 import Spaces from "@/components/Spaces";
 import Programmes from "@/components/Programmes";
@@ -13,10 +12,9 @@ import ToTop from "@/components/ToTop";
 export default function Home() {
   return (
     <>
-      <Curtain />
       <Header />
       <main id="main">
-        <Hero />
+        <Journey />
         <Marquee />
         <About />
         <Spaces />
