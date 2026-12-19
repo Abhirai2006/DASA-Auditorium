@@ -1,0 +1,12 @@
+{
+  // Cloudflare Worker that serves the static site built into ./out by `npm run build`.
+  // Having this file stops `wrangler deploy` from auto-configuring OpenNext (a server
+  // build), which fails because this project is a static export.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dasa-auditorium",
+  "compatibility_date": "2026-12-16",
+  "assets": {
+    "directory": "./out",
+    "not_found_handling": "404-page"
+  }
+}
