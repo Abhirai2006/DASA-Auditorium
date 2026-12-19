@@ -23,7 +23,10 @@ export default function Header({ onHome = true }: { onHome?: boolean }) {
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
-      setSolid(y > 60);
+      // Stay transparent over the 3D journey; go solid once past it.
+      const j = document.querySelector<HTMLElement>(".journey");
+      const overJourney = j ? j.getBoundingClientRect().bottom > 80 : false;
+      setSolid(y > 60 && !overJourney);
       setHidden(y > 640 && y > lastY.current + 4);
       if (y < lastY.current - 4) setHidden(false);
       lastY.current = y;
