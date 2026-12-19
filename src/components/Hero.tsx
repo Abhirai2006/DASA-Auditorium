@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import Placeholder from "./Placeholder";
@@ -11,10 +11,8 @@ const ease = [0.22, 1, 0.36, 1] as const;
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  // Wait for the curtain on a first visit; start straight away otherwise.
-  const [start] = useState(() =>
-    typeof window !== "undefined" && !sessionStorage.getItem("dasa-curtain") ? 1.25 : 0.15
-  );
+  // Shown only when the 3D journey can't run (no WebGL).
+  const start = 0.15;
 
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
