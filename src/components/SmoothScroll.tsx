@@ -25,8 +25,9 @@ export default function SmoothScroll() {
     const stop = () => lenis.stop();
     const start = () => lenis.start();
     const scrollTo = (e: Event) => {
-      const target = (e as CustomEvent<string>).detail;
-      lenis.scrollTo(target, { offset: -72 });
+      const target = (e as CustomEvent<string | number>).detail;
+      if (typeof target === "number") lenis.scrollTo(target, { duration: 1.8 });
+      else lenis.scrollTo(target, { offset: -72 });
     };
     window.addEventListener("dasa:scroll-stop", stop);
     window.addEventListener("dasa:scroll-start", start);
@@ -52,6 +53,15 @@ export function scrollToId(id: string) {
     window.dispatchEvent(new CustomEvent("dasa:scroll-to", { detail: `#${id}` }));
   } else {
     el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+}
+
+/** Scroll to an exact page position, using Lenis when it is running. */
+export function scrollToY(y: number) {
+  if (document.documentElement.classList.contains("lenis")) {
+    window.dispatchEvent(new CustomEvent("dasa:scroll-to", { detail: y }));
+  } else {
+    window.scrollTo({ top: y, behavior: "smooth" });
   }
 }
 
