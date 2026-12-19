@@ -14,15 +14,17 @@ npm run dev
 
 Open http://localhost:3000
 
-## Deploy on Cloudflare Pages
+## Deploy on Cloudflare (Workers)
 
-Connect the GitHub repo in Cloudflare Pages and use:
+The repo is connected to a Cloudflare Worker named `dasa-auditorium`. It serves the static
+files from `out`, as set in `wrangler.jsonc`. Without that file, Wrangler tries to set up a
+server build (OpenNext), which fails for this static site.
 
 | Setting | Value |
 | --- | --- |
-| Framework preset | Next.js (Static HTML Export) |
 | Build command | `npm run build` |
-| Build output directory | `out` |
+| Deploy command | `npx wrangler deploy` |
+| Static files served from | `out` (set in `wrangler.jsonc`) |
 | Node version | 22 (set by `.nvmrc`) |
 
 ## Where things live
