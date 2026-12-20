@@ -3,15 +3,14 @@ import * as THREE from "three";
 // Textures drawn on a canvas with the site's own fonts, so the 3D signage
 // matches the HTML typography and nothing extra is downloaded.
 
-const SERIF = '"Fraunces Variable", Georgia, serif';
-const SANS = '"Instrument Sans Variable", system-ui, sans-serif';
+const SERIF = '"Gambarino", Georgia, serif';
+const SANS = '"Switzer", system-ui, sans-serif';
 
 export async function fontsReady() {
   try {
     await Promise.all([
       document.fonts.load(`400 100px ${SERIF}`),
-      document.fonts.load(`italic 400 100px ${SERIF}`),
-      document.fonts.load(`600 40px ${SANS}`),
+      document.fonts.load(`500 40px ${SANS}`),
     ]);
   } catch {
     /* fall back to system fonts */
@@ -48,7 +47,7 @@ export function facadeSign() {
     ctx.fillStyle = "#F3EEE5";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.font = `500 92px ${SERIF}`;
+    ctx.font = `400 92px ${SERIF}`;
     spaced(ctx, "DR. ANNAJIRAO SIRUR AUDITORIUM", 1024, 128, 14);
   });
 }
@@ -65,12 +64,12 @@ export function stageScreen() {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#292A2B";
-    ctx.font = `600 34px ${SANS}`;
+    ctx.font = `500 34px ${SANS}`;
     spaced(ctx, "DR. ANNAJIRAO SIRUR AUDITORIUM · DHARWAD", 1024, 300, 10);
     ctx.font = `400 300px ${SERIF}`;
     spaced(ctx, "DASA", 1024, 520, 40);
-    ctx.font = `italic 400 84px ${SERIF}`;
-    ctx.fillText("Opening 2027", 1024, 740);
+    ctx.font = `400 84px ${SERIF}`;
+    ctx.fillText("Dharwad", 1024, 740);
   });
 }
 
@@ -93,27 +92,27 @@ export function foyerPanel(kind: "portrait" | "year" | "words") {
       ctx.ellipse(384, 724, 210, 230, 0, Math.PI, 0);
       ctx.fill();
       ctx.fillStyle = "#292A2B";
-      ctx.font = `500 46px ${SERIF}`;
+      ctx.font = `400 46px ${SERIF}`;
       ctx.fillText("Dr. Annajirao Sirur", 384, 820);
       ctx.fillStyle = "#776B58";
-      ctx.font = `600 22px ${SANS}`;
+      ctx.font = `500 22px ${SANS}`;
       spaced(ctx, "ARCHIVAL PHOTO TO COME", 384, 900, 4);
     } else if (kind === "year") {
       ctx.fillStyle = "#C37547";
-      ctx.font = `italic 350 260px ${SERIF}`;
+      ctx.font = `400 250px ${SERIF}`;
       ctx.fillText("1912", 384, 430);
       ctx.fillStyle = "#F3EEE5";
       ctx.font = `400 46px ${SERIF}`;
       ctx.fillText("Dharwad becomes home", 384, 640);
       ctx.fillStyle = "#B89A72";
-      ctx.font = `600 22px ${SANS}`;
+      ctx.font = `500 22px ${SANS}`;
       spaced(ctx, "A PHYSICIAN TRAINED IN CHENNAI", 384, 720, 4);
     } else {
       ctx.fillStyle = "#292A2B";
       ctx.font = `400 76px ${SERIF}`;
       ["Art.", "Education.", "Heritage.", "Community."].forEach((w, i) => ctx.fillText(w, 384, 280 + i * 120));
       ctx.fillStyle = "#9E5530";
-      ctx.font = `600 22px ${SANS}`;
+      ctx.font = `500 22px ${SANS}`;
       spaced(ctx, "DASA · DHARWAD", 384, 860, 6);
     }
   });
@@ -137,4 +136,60 @@ export function paving() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   t.repeat.set(14, 14);
   return t;
+}
+
+/** Jaali: a traditional perforated stone screen. White = open, used as an alpha map. */
+export function jaali() {
+  // Same proportions as the 6.2 x 2.6 m panel, so the motif isn't squashed.
+  const W = 1024;
+  const H = 430;
+  return make(W, H, (ctx) => {
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#fff";
+    const cell = 72;
+    for (let y = 0; y < H + cell; y += cell) {
+      for (let x = 0; x < W + cell; x += cell) {
+        const cx = x + cell / 2;
+        const cy = y + cell / 2;
+        // Eight-petal opening, the classic jaali motif
+        ctx.beginPath();
+        for (let i = 0; i < 16; i++) {
+          const a = (i / 16) * Math.PI * 2;
+          const r = i % 2 ? 13 : 27;
+          ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
+        }
+        ctx.closePath();
+        ctx.fill();
+        // Small diamond between petals
+        ctx.beginPath();
+        ctx.moveTo(x, y - 7);
+        ctx.lineTo(x + 7, y);
+        ctx.lineTo(x, y + 7);
+        ctx.lineTo(x - 7, y);
+        ctx.closePath();
+        ctx.fill();
+      }
+    }
+  });
+}
+
+/** Warm glazing with bronze mullions, for the bays behind the arches. */
+export function glazing() {
+  return make(256, 512, (ctx) => {
+    const g = ctx.createLinearGradient(0, 0, 0, 512);
+    g.addColorStop(0, "#F6C88E");
+    g.addColorStop(0.55, "#E9A060");
+    g.addColorStop(1, "#B8693A");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 512);
+    ctx.fillStyle = "#2B2118";
+    ctx.fillRect(0, 0, 256, 10);
+    ctx.fillRect(0, 502, 256, 10);
+    ctx.fillRect(0, 0, 10, 512);
+    ctx.fillRect(246, 0, 10, 512);
+    ctx.fillRect(123, 0, 10, 512);
+    ctx.fillRect(0, 170, 256, 7);
+    ctx.fillRect(0, 340, 256, 7);
+  });
 }
