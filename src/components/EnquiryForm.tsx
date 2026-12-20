@@ -6,6 +6,7 @@ import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { programmes } from "@/lib/site";
 import { todayYmd } from "@/lib/events";
 import { useClientValue } from "@/lib/useClientValue";
+import { supabase } from "@/lib/supabase";
 
 // Fields follow section 5 of the content pack.
 // PREVIEW: submissions are not sent anywhere yet. In the next phase this posts to
@@ -75,7 +76,7 @@ export default function EnquiryForm({
   const reduce = useReducedMotion();
   const [values, setValues] = useState<Values>({ event: eventTitle ?? "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
   // Browser-only, so the static HTML and the browser agree (no hydration mismatch).
   const today = useClientValue<string | undefined>(todayYmd, undefined);
 
@@ -103,7 +104,21 @@ export default function EnquiryForm({
       return;
     }
     setStatus("sending");
-    await new Promise((r) => setTimeout(r, 900)); // preview only: nothing is sent
+    const { name, phone, email, ...rest } = values;
+    const { error } = await supabase()
+      .from("enquiries")
+      .insert({
+        kind: mode,
+        name: String(name).trim(),
+        phone: String(phone).trim(),
+        email: String(email).trim(),
+        event_title: mode === "event" ? eventTitle ?? null : null,
+        data: rest,
+      });
+    if (error) {
+      setStatus("error");
+      return;
+    }
     setStatus("done");
     // The card gets shorter on success; keep the thank-you message on screen.
     requestAnimationFrame(() =>
@@ -140,9 +155,6 @@ export default function EnquiryForm({
             <p className="muted">
               Your enquiry has been received. The DASA team will get back to you on {v("email") || "your email"}
               {v("phone") ? ` or ${v("phone")}` : ""}.
-            </p>
-            <p className="preview-flag">
-              Preview mode: this form isn&apos;t connected yet, so nothing was actually sent.
             </p>
             <button className="link-arrow" onClick={reset}>
               Send another enquiry <ArrowRight size={14} aria-hidden="true" />
@@ -253,6 +265,11 @@ export default function EnquiryForm({
                 )}
               </div>
 
+              {status === "error" && (
+                <p className="field__error" role="alert">
+                  Sorry, your enquiry couldn&apos;t be sent. Please try again in a moment.
+                </p>
+              )}
               <div className="form__submit">
                 <small>
                   <span aria-hidden="true">*</span> Required
