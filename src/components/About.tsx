@@ -1,99 +1,54 @@
-import Placeholder from "./Placeholder";
-import Reveal, { MaskedLines } from "./Reveal";
-import Stats from "./Stats";
-import { programmes, site } from "@/lib/site";
+import { Render } from "./Placeholder";
+import Reveal from "./Reveal";
+import SectionHead from "./SectionHead";
+import { site, spaces } from "@/lib/site";
 
-export function Marquee() {
-  const items = programmes.map((p) => p.name);
-  return (
-    <div className="marquee" aria-hidden="true">
-      <div className="marquee__track">
-        {[...items, ...items].map((t, i) => (
-          <span className="marquee__item" key={i}>
-            {t}
-          </span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-const pillars = [
-  {
-    title: "A cultural institution",
-    body: "Vibrant, inclusive and professionally managed, bringing together art, education, heritage and community.",
-  },
-  {
-    title: "A platform for opportunity",
-    body: "Where artists perform, exhibit, learn, collaborate and earn, and where young talent is nurtured.",
-  },
-  {
-    title: "A catalyst for community",
-    body: "Preserving local traditions, supporting creative livelihoods and making culture more accessible.",
-  },
-];
-
+// Copy follows the content pack, in the client's own words where possible.
 export default function About() {
   return (
-    <>
-      <section className="section" id="about" aria-labelledby="about-title">
-        <div className="container">
-          <div className="about__grid">
-            <div>
-              <Reveal>
-                <span className="eyebrow">About DASA</span>
-              </Reveal>
-              <MaskedLines
-                as="h2"
-                className="display about__quote"
-                lines={[
-                  "The auditorium",
-                  <>
-                    is the <em>space.</em>
-                  </>,
-                  "The institution",
-                  <>
-                    is the <em>impact.</em>
-                  </>,
-                ]}
-              />
-              <span id="about-title" className="sr-only">
-                About DASA
-              </span>
-              <Reveal className="about__body" delay={0.1}>
-                <p>
-                  {site.name} is a professionally managed auditorium, a cultural platform and a
-                  community-facing institution in Dharwad.
-                </p>
-                <p>
-                  We use arts, culture and education to create access, nurture talent, preserve heritage,
-                  support opportunities and strengthen communities, connecting artists, institutions,
-                  educators, audiences and the people of Dharwad and its neighbouring districts.
-                </p>
-              </Reveal>
-            </div>
+    <section className="sec" aria-labelledby="about-title" id="about">
+      <div className="container">
+        <SectionHead
+          id="about-title"
+          label="About"
+          title="A cultural institution for Dharwad."
+          intro={
+            <>
+              <p>
+                The {site.name} is a professionally managed auditorium, a cultural platform and a community-facing
+                institution. It uses arts, culture and education to create access, nurture talent, preserve heritage and
+                strengthen communities.
+              </p>
+              <p>
+                Its doors are open to artists and artisans, students and schools, families, senior citizens and
+                audiences from Dharwad and the neighbouring districts.
+              </p>
+            </>
+          }
+        />
 
-            <Reveal className="about__media" delay={0.15}>
-              <Placeholder label="Auditorium or foyer photo" tone="terracotta" art="stage" />
-              <div className="about__media-tag">
-                <strong>Rooted in Dharwad</strong>
-                Named in honour of Dr. Annajirao Sirur, and shaped by the city&apos;s cultural and educational heritage.
+        <div className="about__body">
+          <Reveal className="about__figure">
+            <Render name="arcade" alt="The arcade and glazed bays at dusk" />
+            <p className="caption">The arcade at dusk. Artistic impression; photographs to follow.</p>
+          </Reveal>
+
+          <Reveal className="about__facts" delay={0.1}>
+            <dl>
+              {spaces.map((s) => (
+                <div key={s.id}>
+                  <dt>{s.name}</dt>
+                  <dd>{s.kind}</dd>
+                </div>
+              ))}
+              <div>
+                <dt>Supported by</dt>
+                <dd>{site.supporter}</dd>
               </div>
-            </Reveal>
-          </div>
-
-          <div className="pillars">
-            {pillars.map((p, i) => (
-              <Reveal className="pillar" key={p.title} delay={i * 0.08}>
-                <span className="pillar__num">0{i + 1}</span>
-                <h3>{p.title}</h3>
-                <p>{p.body}</p>
-              </Reveal>
-            ))}
-          </div>
+            </dl>
+          </Reveal>
         </div>
-      </section>
-      <Stats />
-    </>
+      </div>
+    </section>
   );
 }
