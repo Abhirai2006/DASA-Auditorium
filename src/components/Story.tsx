@@ -71,6 +71,7 @@ export function Principles() {
         <ul className="principles">
           {principles.map((p, i) => (
             <Reveal as="li" key={p.title} className="principle" delay={i * 0.06}>
+              <span className="principle__num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
               <h3>{p.title}</h3>
               <p>{p.body}</p>
             </Reveal>
