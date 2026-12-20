@@ -45,9 +45,10 @@ export default function JourneyCanvas({
     <Canvas
       className="journey__canvas"
       frameloop={active ? "always" : "never"}
+      shadows={full ? "percentage" : false}
       dpr={full ? [1, 1.75] : [1, 1.25]}
       gl={{ antialias: !full, powerPreference: "high-performance", alpha: false }}
-      camera={{ fov: 48, position: [0, 2.3, 40], near: 0.1, far: 400 }}
+      camera={{ fov: 42, position: [-6, 2.1, 42], near: 0.1, far: 500 }}
       onCreated={({ gl }) => {
         gl.toneMapping = full ? THREE.NoToneMapping : THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
@@ -59,7 +60,7 @@ export default function JourneyCanvas({
       {full && (
         <>
           <EffectComposer multisampling={4}>
-            <Bloom intensity={0.85} luminanceThreshold={0.72} luminanceSmoothing={0.2} mipmapBlur />
+            <Bloom intensity={0.7} luminanceThreshold={0.8} luminanceSmoothing={0.2} mipmapBlur />
             <Vignette darkness={0.55} offset={0.25} />
             <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
           </EffectComposer>
