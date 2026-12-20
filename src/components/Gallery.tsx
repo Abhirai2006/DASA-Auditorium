@@ -3,21 +3,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
-import Placeholder from "./Placeholder";
-import Reveal, { MaskedLines } from "./Reveal";
+import { Render } from "./Placeholder";
+import Reveal from "./Reveal";
+import SectionHead from "./SectionHead";
 import { galleryItems } from "@/lib/site";
 import { lockScroll } from "./SmoothScroll";
-
-const looks = [
-  { tone: "olive", art: "facade" },
-  { tone: "terracotta", art: "seats" },
-  { tone: "charcoal", art: "stage" },
-  { tone: "sand", art: "amphitheatre" },
-  { tone: "taupe", art: "seats" },
-  { tone: "ivory", art: "arches" },
-  { tone: "taupe", art: "room" },
-  { tone: "olive", art: "gallery" },
-] as const;
 
 export default function Gallery() {
   const [index, setIndex] = useState<number | null>(null);
@@ -60,25 +50,14 @@ export default function Gallery() {
   }, [index === null, close, go]);
 
   return (
-    <section className="section" id="gallery" aria-labelledby="gallery-title">
+    <section className="sec" id="gallery" aria-labelledby="gallery-title">
       <div className="container">
-        <div className="section-head section-head--split">
-          <div>
-            <Reveal>
-              <span className="eyebrow">Gallery</span>
-            </Reveal>
-            <MaskedLines as="h2" className="display h2" lines={["A look", <>inside <em>DASA.</em></>]} />
-            <span id="gallery-title" className="sr-only">
-              Gallery
-            </span>
-          </div>
-          <Reveal delay={0.1}>
-            <p className="lead muted">
-              Photographs of the auditorium, amphitheatre and spaces will appear here, and DASA&apos;s team can add
-              more from events as the programme grows.
-            </p>
-          </Reveal>
-        </div>
+        <SectionHead
+          id="gallery-title"
+          label="Gallery"
+          title="The building"
+          intro={<p>Photographs of the auditorium, the amphitheatre and the other spaces will be added here.</p>}
+        />
 
         <div className="gallery__grid">
           {galleryItems.map((g, i) => (
@@ -94,7 +73,7 @@ export default function Gallery() {
                 style={{ position: "absolute", inset: 0, width: "100%", textAlign: "left" }}
                 className="gallery__item"
               >
-                <Placeholder label={g.label} tone={looks[i].tone} art={looks[i].art} />
+                <Render name={g.render} alt={g.label} />
                 <span className="gallery__zoom" aria-hidden="true">
                   <Maximize2 size={16} />
                 </span>
@@ -139,7 +118,7 @@ export default function Gallery() {
                     else if (info.offset.x > 80) go(-1);
                   }}
                 >
-                  <Placeholder label={galleryItems[index].label} tone={looks[index].tone} art={looks[index].art} />
+                  <Render name={galleryItems[index].render} alt={galleryItems[index].label} />
                 </motion.div>
               </AnimatePresence>
             </div>
