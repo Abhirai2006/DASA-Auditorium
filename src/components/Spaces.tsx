@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Plus } from "lucide-react";
-import Placeholder from "./Placeholder";
-import Reveal, { MaskedLines } from "./Reveal";
+import Placeholder, { Render } from "./Placeholder";
+import SectionHead from "./SectionHead";
 import { spaces } from "@/lib/site";
 
 const art = {
@@ -22,34 +22,20 @@ export default function Spaces() {
   const look = art[current.id as keyof typeof art];
 
   return (
-    <section className="section section--dark" id="spaces" aria-labelledby="spaces-title">
+    <section className="sec sec--dark" id="spaces" aria-labelledby="spaces-title">
       <div className="container">
-        <div className="section-head section-head--split">
-          <div>
-            <Reveal>
-              <span className="eyebrow">Spaces</span>
-            </Reveal>
-            <MaskedLines
-              as="h2"
-              className="display h2"
-              lines={[
-                "Five spaces,",
-                <>
-                  one <em>stage</em> for Dharwad.
-                </>,
-              ]}
-            />
-            <span id="spaces-title" className="sr-only">
-              Spaces
-            </span>
-          </div>
-          <Reveal delay={0.1}>
-            <p className="lead muted">
-              An indoor auditorium and an open-air amphitheatre, with rooms to rehearse, meet and exhibit. Spaces
-              can be made available for performances, cultural events, educational programmes and conferences.
+        <SectionHead
+          id="spaces-title"
+          label="Spaces"
+          title="Five spaces under one roof."
+          intro={
+            <p>
+              An indoor auditorium and an open-air amphitheatre, with rooms to rehearse, meet and exhibit. Spaces are
+              available for suitable performances, cultural events, educational programmes, conferences and
+              partner-led activities.
             </p>
-          </Reveal>
-        </div>
+          }
+        />
 
         <div className="spaces__layout">
           <ul className="spaces__list">
@@ -90,7 +76,11 @@ export default function Spaces() {
                             ))}
                           </ul>
                           <div className="space-item__mobile-media">
-                            <Placeholder label={`${s.name} photo`} tone={l.tone} art={l.art} />
+                            {s.id === "main-auditorium" ? (
+                              <Render name="hall" alt={s.name} />
+                            ) : (
+                              <Placeholder label={s.name} tone={l.tone} />
+                            )}
                           </div>
                         </div>
                       </motion.div>
@@ -112,7 +102,11 @@ export default function Spaces() {
                   exit={{ opacity: 1 }}
                   transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
                 >
-                  <Placeholder label={`${current.name} photo`} tone={look.tone} art={look.art} />
+                  {current.id === "main-auditorium" ? (
+                    <Render name="hall" alt={current.name} />
+                  ) : (
+                    <Placeholder label={current.name} tone={look.tone} />
+                  )}
                 </motion.div>
               </AnimatePresence>
             </div>
