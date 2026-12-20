@@ -1,7 +1,8 @@
-import { Check, Mail, MapPin, MessageCircle, Phone, ArrowUpRight } from "lucide-react";
+import { Mail, MapPin, MessageCircle, Phone, ArrowUpRight } from "lucide-react";
 import { ArchMark } from "./BrandMark";
 import EnquiryForm from "./EnquiryForm";
-import Reveal, { MaskedLines } from "./Reveal";
+import Reveal from "./Reveal";
+import SectionHead from "./SectionHead";
 import { nav, site } from "@/lib/site";
 
 // Simple outline brand icons (the icon library no longer ships brand logos).
@@ -41,47 +42,23 @@ function Youtube({ size, ...rest }: IconProps) {
   );
 }
 
-const hireUses = [
-  "Performances",
-  "Cultural events",
-  "Educational programmes",
-  "Conferences",
-  "Partner-led activities",
-];
-
 export function Hire() {
   return (
-    <section className="section" id="enquire" aria-labelledby="enquire-title">
+    <section className="sec" id="enquire" aria-labelledby="enquire-title">
       <div className="container">
         <div className="hire__layout">
           <div className="hire__intro">
-            <Reveal>
-              <span className="eyebrow">Hire &amp; enquiries</span>
-            </Reveal>
-            <MaskedLines
-              as="h2"
-              className="display h2"
-              lines={["Bring your", <><em>event</em> to DASA.</>]}
+            <SectionHead
+              id="enquire-title"
+              label="Enquiries"
+              title="Plan an event at DASA."
+              intro={
+                <p>
+                  Spaces may be made available for suitable performances, cultural events, educational programmes,
+                  conferences and partner-led activities. Tell us what you have in mind.
+                </p>
+              }
             />
-            <span id="enquire-title" className="sr-only">
-              Hire and enquiries
-            </span>
-            <Reveal delay={0.1}>
-              <p className="lead muted">
-                DASA&apos;s spaces may be made available for suitable programmes. Tell us what you have in mind
-                and the team will be in touch.
-              </p>
-            </Reveal>
-            <Reveal delay={0.15}>
-              <ul className="hire__uses">
-                {hireUses.map((u) => (
-                  <li key={u}>
-                    <Check size={18} aria-hidden="true" />
-                    {u}
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
           </div>
 
           <Reveal delay={0.1}>
@@ -104,17 +81,11 @@ function Value({ value, fallback }: { value: string | null; fallback: string }) 
 export function Visit() {
   const c = site.contact;
   return (
-    <section className="section section--dark" id="visit" aria-labelledby="visit-title">
+    <section className="sec sec--dark" id="visit" aria-labelledby="visit-title">
       <div className="container">
         <div className="visit__layout">
           <div>
-            <Reveal>
-              <span className="eyebrow">Visit</span>
-            </Reveal>
-            <MaskedLines as="h2" className="display h2" lines={["Find us in", <><em>Dharwad.</em></>]} />
-            <span id="visit-title" className="sr-only">
-              Visit
-            </span>
+            <SectionHead id="visit-title" label="Visit" title="Dharwad, Karnataka" />
             <Reveal delay={0.1}>
               <ul className="contact-list">
                 <li className="contact-item">
@@ -210,7 +181,7 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
       <section className="supporter" aria-label="Supported by">
         <div className="container supporter__inner">
           <p className="supporter__text">
-            DASA is made possible with the support of <em>{site.supporter}</em>.
+            DASA is made possible with the support of {site.supporter}.
           </p>
           <div className="supporter__logo">
             <strong>{site.supporter}</strong>
@@ -224,7 +195,7 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
           <div className="footer__top">
             <div>
               <p className="display footer__cta">
-                See you at <em style={{ color: "var(--sandstone)" }}>DASA.</em>
+                See you at DASA.
               </p>
               <a className="btn btn--light" href={href("enquire")}>
                 Make an enquiry <ArrowUpRight size={16} aria-hidden="true" />
@@ -244,7 +215,6 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
               <h4>{site.name}</h4>
               <ul>
                 <li>{site.region}</li>
-                <li>{site.openingLabel}</li>
                 <li>Independent &amp; non-partisan</li>
               </ul>
               <h4 style={{ marginTop: 28 }}>Follow</h4>
