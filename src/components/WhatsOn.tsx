@@ -16,7 +16,7 @@ import {
 } from "lucide-react";
 import EventCard, { categoryName } from "./EventCard";
 import Poster from "./Poster";
-import Reveal, { MaskedLines } from "./Reveal";
+import SectionHead from "./SectionHead";
 import {
   events,
   formatDateRange,
@@ -72,34 +72,19 @@ export default function WhatsOn() {
   const [featured, ...rest] = upcoming;
 
   return (
-    <section className="section section--sand" id="whats-on" aria-labelledby="whatson-title">
+    <section className="sec sec--paper" id="whats-on" aria-labelledby="whatson-title">
       <div className="container">
-        <div className="section-head section-head--split">
-          <div>
-            <Reveal>
-              <span className="eyebrow">What&apos;s On</span>
-            </Reveal>
-            <MaskedLines
-              as="h2"
-              className="display h2"
-              lines={[
-                "Upcoming at",
-                <>
-                  <em>DASA.</em>
-                </>,
-              ]}
-            />
-            <span id="whatson-title" className="sr-only">
-              What&apos;s On
-            </span>
-          </div>
-          <Reveal delay={0.1}>
-            <p className="lead muted">
-              Performances, exhibitions, talks and workshops. Browse the list or the calendar, and open any event
-              for details or to send an enquiry.
+        <SectionHead
+          id="whatson-title"
+          label="What’s On"
+          title="Programme"
+          intro={
+            <p>
+              Music, dance, theatre, talks, exhibitions and workshops. Events are added by the DASA team as they are
+              confirmed. Open any event for details or to send a question.
             </p>
-          </Reveal>
-        </div>
+          }
+        />
 
         {hasSamples && (
           <p className="sample-note">
