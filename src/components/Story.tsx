@@ -2,42 +2,10 @@
 
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
-import { Compass, HandHeart, Scale, Sparkles } from "lucide-react";
 import Placeholder from "./Placeholder";
-import Reveal, { MaskedLines } from "./Reveal";
-import { audiences, legacy, principles } from "@/lib/site";
-
-export function Welcome() {
-  return (
-    <section className="section section--olive" aria-labelledby="welcome-title">
-      <div className="container">
-        <Reveal>
-          <span className="eyebrow">Who DASA is for</span>
-        </Reveal>
-        <MaskedLines
-          as="h2"
-          className="display h2"
-          lines={[
-            "A place that",
-            <>
-              <em>welcomes</em> everyone.
-            </>,
-          ]}
-        />
-        <span id="welcome-title" className="sr-only">
-          Who DASA is for
-        </span>
-        <ul className="welcome__cloud">
-          {audiences.map((a, i) => (
-            <Reveal as="li" key={a} className="welcome__word" delay={i * 0.04} y={16}>
-              {a}
-            </Reveal>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-}
+import Reveal from "./Reveal";
+import SectionHead from "./SectionHead";
+import { legacy, principles } from "@/lib/site";
 
 export function Legacy() {
   const ref = useRef<HTMLOListElement>(null);
@@ -46,46 +14,37 @@ export function Legacy() {
   const scaleY = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
   return (
-    <section className="section" id="legacy" aria-labelledby="legacy-title">
+    <section className="sec" id="legacy" aria-labelledby="legacy-title">
       <div className="container">
-        <div className="legacy__layout">
-          <div className="legacy__portrait">
-            <Reveal>
-              <span className="eyebrow">Legacy</span>
-            </Reveal>
-            <MaskedLines
-              as="h2"
-              className="display h2"
-              lines={[
-                "In honour of",
-                <>
-                  <em>Dr. Annajirao</em>
-                </>,
-                <>
-                  <em>Sirur.</em>
-                </>,
-              ]}
-            />
-            <span id="legacy-title" className="sr-only">
-              Legacy: Dr. Annajirao Sirur
-            </span>
-            <Reveal delay={0.1} style={{ marginTop: 40 }}>
-              <Placeholder label="Portrait or archival photo" tone="taupe" art="portrait" />
-              <p className="legacy__caption">
-                Archival photograph of Dr. Annajirao Sirur, with caption, to be supplied.
-              </p>
-            </Reveal>
-          </div>
+        <SectionHead
+          id="legacy-title"
+          label="Legacy"
+          title="Dr. Annajirao Sirur"
+          intro={
+            <p>
+              DASA is named in honour of a physician who made Dharwad his home in 1912. The institution carries his
+              name into a new chapter, rooted in the city&apos;s cultural and educational heritage.
+            </p>
+          }
+        />
+
+        <div className="legacy">
+          <Reveal className="legacy__portrait">
+            <Placeholder label="Archival portrait" tone="taupe" art="portrait" />
+            <p className="caption">Dr. Annajirao Sirur. Archival photograph and caption to be supplied by the family.</p>
+          </Reveal>
 
           <ol className="timeline" ref={ref}>
             <span className="timeline__track" aria-hidden="true" />
-            <motion.span
-              className="timeline__progress"
-              aria-hidden="true"
-              style={reduce ? { scaleY: 1 } : { scaleY }}
-            />
+            <motion.span className="timeline__progress" aria-hidden="true" style={reduce ? { scaleY: 1 } : { scaleY }} />
             {legacy.map((item, i) => (
-              <TimelineItem key={item.title} item={item} index={i} />
+              <Reveal as="li" key={item.title} className="timeline__item" delay={i * 0.03}>
+                <span className="timeline__year">{item.year}</span>
+                <div>
+                  <h3 className="timeline__title">{item.title}</h3>
+                  <p className="timeline__body">{item.body}</p>
+                </div>
+              </Reveal>
             ))}
           </ol>
         </div>
@@ -94,79 +53,29 @@ export function Legacy() {
   );
 }
 
-function TimelineItem({ item, index }: { item: (typeof legacy)[number]; index: number }) {
-  const reduce = useReducedMotion();
-  return (
-    <motion.li
-      className="timeline__item"
-      initial={reduce ? false : { opacity: 0, x: 24 }}
-      whileInView={{ opacity: 1, x: 0 }}
-      viewport={{ once: true, margin: "0px 0px -25% 0px" }}
-      transition={{ duration: 0.8, delay: index * 0.03, ease: [0.22, 1, 0.36, 1] }}
-      onViewportEnter={(e) => e?.target.classList.add("timeline__item--on")}
-    >
-      <span className="timeline__dot" aria-hidden="true" />
-      <div className="timeline__year">{item.year}</div>
-      <h3 className="timeline__title">{item.title}</h3>
-      <p className="timeline__body">{item.body}</p>
-    </motion.li>
-  );
-}
-
-const icons = [HandHeart, Scale, Sparkles, Compass];
-
 export function Principles() {
   return (
-    <section className="section section--dark" aria-labelledby="principles-title">
+    <section className="sec sec--olive" aria-labelledby="principles-title">
       <div className="container">
-        <div className="section-head section-head--split">
-          <div>
-            <Reveal>
-              <span className="eyebrow">Vision &amp; principles</span>
-            </Reveal>
-            <MaskedLines
-              as="h2"
-              className="display h2"
-              lines={["What we", <><em>stand</em> for.</>]}
-            />
-            <span id="principles-title" className="sr-only">
-              Vision and principles
-            </span>
-          </div>
-          <Reveal delay={0.1}>
-            <p className="lead muted">
-              A vibrant, inclusive and professionally managed cultural institution, bringing together art,
-              education, heritage and community.
+        <SectionHead
+          id="principles-title"
+          label="Principles"
+          title="Inclusive, independent, non-partisan."
+          intro={
+            <p>
+              DASA welcomes people of all beliefs and backgrounds. It has no affiliation to, and does not endorse,
+              any political party or religious organisation.
             </p>
-          </Reveal>
-        </div>
-
-        <ul className="principles__grid">
-          {principles.map((p, i) => {
-            const Icon = icons[i % icons.length];
-            return (
-              <Reveal as="li" className="principle" key={p.title} delay={i * 0.08}>
-                <span className="principle__icon" aria-hidden="true">
-                  <Icon size={22} />
-                </span>
-                <h3>{p.title}</h3>
-                <p>{p.body}</p>
-              </Reveal>
-            );
-          })}
-        </ul>
-
-        <MaskedLines
-          as="p"
-          className="display manifesto"
-          lines={[
-            "A cultural institution.",
-            <>
-              A platform for <em>opportunity.</em>
-            </>,
-            "A catalyst for community development.",
-          ]}
+          }
         />
+        <ul className="principles">
+          {principles.map((p, i) => (
+            <Reveal as="li" key={p.title} className="principle" delay={i * 0.06}>
+              <h3>{p.title}</h3>
+              <p>{p.body}</p>
+            </Reveal>
+          ))}
+        </ul>
       </div>
     </section>
   );
