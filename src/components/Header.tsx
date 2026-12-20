@@ -10,7 +10,6 @@ import { lockScroll } from "./SmoothScroll";
 
 export default function Header({ onHome = true }: { onHome?: boolean }) {
   const [solid, setSolid] = useState(false);
-  const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
   const lastY = useRef(0);
@@ -19,21 +18,40 @@ export default function Header({ onHome = true }: { onHome?: boolean }) {
 
   const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
 
-  // Solid background after the hero; hide while scrolling down, show on the way up.
+  // Glass tone follows the section under the header.
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
       // Stay transparent over the photo hero; go solid once past it.
-      const hero = document.querySelector<HTMLElement>(".hero");
-      const overHero = hero ? hero.getBoundingClientRect().bottom > 80 : false;
-      setSolid(y > 60 && !overHero);
-      setHidden(y > 640 && y > lastY.current + 4);
-      if (y < lastY.current - 4) setHidden(false);
+      // Light glass over ivory sections; dark glass over photos and dark/coloured sections.
+      const header = document.querySelector<HTMLElement>(".header");
+      const under = document
+        .elementsFromPoint(window.innerWidth / 2, 44)
+        .find((el) => !header?.contains(el) && !el.closest(".mobile-menu"));
+      const dark = under?.closest(
+        ".hero, .featured-band, .statement, .sec--dark, .sec--olive, .sec--terra, .footer, .event-hero"
+      );
+      setSolid(y > 60 && !dark);
       lastY.current = y;
     };
+    // Check on every frame while scrolling, plus once after it settles (smooth scroll eases on).
+    let raf = 0;
+    let settle = 0;
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(onScroll);
+      clearTimeout(settle);
+      settle = window.setTimeout(onScroll, 180);
+    };
     onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(settle);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
   }, []);
 
   // Highlight the section currently in view.
@@ -71,7 +89,6 @@ export default function Header({ onHome = true }: { onHome?: boolean }) {
   const classes = [
     "header",
     solid && "header--solid",
-    hidden && !open && "header--hidden",
     open && "header--menu-open",
   ]
     .filter(Boolean)
