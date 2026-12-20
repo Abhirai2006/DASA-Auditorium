@@ -1,3 +1,5 @@
+"use client";
+
 import { Mail, MapPin, MessageCircle, Phone, ArrowUpRight } from "lucide-react";
 import { ArchMark } from "./BrandMark";
 import EnquiryForm from "./EnquiryForm";
@@ -5,6 +7,7 @@ import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import { nav, site } from "@/lib/site";
 import { photos } from "@/lib/photos";
+import { useSettings } from "@/lib/content";
 
 // Simple outline brand icons (the icon library no longer ships brand logos).
 type IconProps = { size?: number; "aria-hidden"?: boolean | "true" };
@@ -80,7 +83,14 @@ function Value({ value, fallback }: { value: string | null; fallback: string }) 
 }
 
 export function Visit() {
-  const c = site.contact;
+  const st = useSettings();
+  const c = {
+    address: st.address || null,
+    mapsUrl: st.maps_url || null,
+    phone: st.phone || null,
+    whatsapp: st.whatsapp || null,
+    email: st.email || null,
+  };
   return (
     <section className="sec sec--dark" id="visit" aria-labelledby="visit-title">
       <div className="container">
@@ -171,7 +181,8 @@ export function Visit() {
 
 export function Footer({ onHome = true }: { onHome?: boolean }) {
   const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
-  const s = site.social;
+  const st = useSettings();
+  const s = { instagram: st.instagram || null, facebook: st.facebook || null, youtube: st.youtube || null };
   const socials = [
     { label: "Instagram", url: s.instagram, Icon: Instagram },
     { label: "Facebook", url: s.facebook, Icon: Facebook },
