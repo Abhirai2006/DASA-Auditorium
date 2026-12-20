@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Plus } from "lucide-react";
-import Placeholder, { Render } from "./Placeholder";
+import Placeholder from "./Placeholder";
 import SectionHead from "./SectionHead";
 import { spaces } from "@/lib/site";
 
@@ -76,11 +76,7 @@ export default function Spaces() {
                             ))}
                           </ul>
                           <div className="space-item__mobile-media">
-                            {s.id === "main-auditorium" ? (
-                              <Render name="hall" alt={s.name} />
-                            ) : (
-                              <Placeholder label={s.name} tone={l.tone} />
-                            )}
+                            <Placeholder label={s.name} tone={l.tone} />
                           </div>
                         </div>
                       </motion.div>
@@ -102,11 +98,7 @@ export default function Spaces() {
                   exit={{ opacity: 1 }}
                   transition={{ duration: 0.9, ease: [0.76, 0, 0.24, 1] }}
                 >
-                  {current.id === "main-auditorium" ? (
-                    <Render name="hall" alt={current.name} />
-                  ) : (
-                    <Placeholder label={current.name} tone={look.tone} />
-                  )}
+                  <Placeholder label={current.name} tone={look.tone} />
                 </motion.div>
               </AnimatePresence>
             </div>
