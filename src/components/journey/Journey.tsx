@@ -9,13 +9,21 @@ import { scrollToId, scrollToY } from "../SmoothScroll";
 import { useClientValue } from "@/lib/useClientValue";
 import { captionOpacity, captions, chapters, journey, range } from "./store";
 import { detectQuality, hasWebGL, type Quality } from "./quality";
-import { JourneySound } from "./sound";
+import { AMBIENCE, JourneySound } from "./sound";
 
 const JourneyCanvas = dynamic(() => import("./JourneyCanvas"), { ssr: false });
 
 // Cached so the browser-only checks run once.
-let support: { webgl: boolean; quality: Quality } | null = null;
-const getSupport = () => (support ??= { webgl: hasWebGL(), quality: detectQuality() });
+// `?quality=full` or `?quality=lite` forces a tier (for testing) and turns off auto-downgrade.
+let support: { webgl: boolean; quality: Quality; forced: boolean } | null = null;
+const getSupport = () => {
+  if (!support) {
+    const q = new URLSearchParams(window.location.search).get("quality");
+    const forced = q === "full" || q === "lite";
+    support = { webgl: hasWebGL(), quality: forced ? (q as Quality) : detectQuality(), forced };
+  }
+  return support;
+};
 
 export default function Journey() {
   const env = useClientValue(getSupport, null);
@@ -128,7 +136,9 @@ export default function Journey() {
   }, []);
 
   const onReady = useCallback(() => setReady(true), []);
-  const onSlow = useCallback(() => setDowngraded(true), []);
+  const onSlow = useCallback(() => {
+    if (!support?.forced) setDowngraded(true);
+  }, []);
 
   if (fallback) return <Hero />;
 
@@ -160,12 +170,10 @@ export default function Journey() {
 
         <div className="journey__intro container" ref={intro}>
           <h1 className="journey__title">
-            <span className="journey__kicker">Dr. Annajirao Sirur Auditorium · Dharwad</span>
-            <span className="display">
-              Step <em>inside.</em>
-            </span>
+            <span className="journey__kicker">Dharwad, Karnataka</span>
+            <span className="journey__name">Dr. Annajirao Sirur Auditorium</span>
           </h1>
-          <p className="journey__sub">Scroll to walk through the doors of DASA. Opening 2027.</p>
+          <p className="journey__sub">A cultural institution for music, dance, theatre, learning and community.</p>
         </div>
 
         {captions.map((c, i) => (
@@ -177,18 +185,15 @@ export default function Journey() {
             className={`journey__caption journey__caption--${c.align ?? "left"}`}
             style={{ opacity: 0, visibility: "hidden" }}
           >
-            {c.eyebrow && <span className="eyebrow">{c.eyebrow}</span>}
-            <h2 className="display">{c.title}</h2>
+            {c.eyebrow && <span className="journey__kicker">{c.eyebrow}</span>}
+            <h2>{c.title}</h2>
             {c.body && <p>{c.body}</p>}
           </div>
         ))}
 
         <div className="journey__finale" ref={finale} style={{ opacity: 0, visibility: "hidden" }}>
-          <h2 className="display">
-            The institution
-            <br />
-            is the <em>impact.</em>
-          </h2>
+          <span className="journey__kicker">Open to everyone</span>
+          <h2 className="journey__finale-title">Welcome to DASA.</h2>
           <div className="journey__finale-actions">
             <a className="btn" href="#whats-on">
               What&apos;s on <ArrowRight size={16} aria-hidden="true" />
@@ -221,16 +226,18 @@ export default function Journey() {
         </nav>
 
         <div className="journey__controls">
-          <button className="journey__sound" onClick={toggleSound} aria-pressed={soundOn}>
-            {soundOn ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
-            <span>Sound {soundOn ? "on" : "off"}</span>
-            <span className={`journey__bars ${soundOn ? "is-on" : ""}`} aria-hidden="true">
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
-          </button>
+          {AMBIENCE && (
+            <button className="journey__sound" onClick={toggleSound} aria-pressed={soundOn}>
+              {soundOn ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
+              <span>Sound {soundOn ? "on" : "off"}</span>
+              <span className={`journey__bars ${soundOn ? "is-on" : ""}`} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+                <i />
+              </span>
+            </button>
+          )}
           <button className="journey__skip" onClick={() => scrollToId("about")}>
             Skip the tour
           </button>
