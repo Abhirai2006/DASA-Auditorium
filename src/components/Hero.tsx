@@ -55,18 +55,12 @@ export default function Hero() {
       <motion.div className="container hero__content" style={reduce ? undefined : { y: contentY, opacity: fade }}>
         <motion.div className="hero__kicker" {...fadeUp(0)}>
           <span>{site.region}</span>
-          <span className="hero__pill">
-            <i aria-hidden="true" />
-            {site.openingLabel}
-          </span>
         </motion.div>
 
         <h1 className="display h1 hero__title" id="hero-title">
           {line("More than", 0)}
           {line(
-            <>
-              a <em>venue.</em>
-            </>,
+            "a venue.",
             1
           )}
         </h1>
