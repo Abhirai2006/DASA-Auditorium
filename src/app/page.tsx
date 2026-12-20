@@ -1,5 +1,7 @@
 import Header from "@/components/Header";
-import Journey from "@/components/journey/Journey";
+import Hero from "@/components/Hero";
+import FeaturedCarousel from "@/components/FeaturedCarousel";
+import ArtForms from "@/components/ArtForms";
 import About from "@/components/About";
 import Spaces from "@/components/Spaces";
 import WhatsOn from "@/components/WhatsOn";
@@ -13,10 +15,12 @@ export default function Home() {
     <>
       <Header />
       <main id="main">
-        <Journey />
+        <Hero />
+        <FeaturedCarousel />
+        <ArtForms />
         <About />
-        <Spaces />
         <WhatsOn />
+        <Spaces />
         <Legacy />
         <Principles />
         <Gallery />
