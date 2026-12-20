@@ -3053,3 +3053,50 @@ img.poster {
 .event-card:hover .event-card__title {
   color: var(--terracotta-ink);
 }
+
+/* ==========================================================================
+   Floating glass header (always visible)
+   ========================================================================== */
+.header {
+  top: 12px;
+  left: max(12px, calc((100% - var(--container)) / 2 + 12px));
+  right: max(12px, calc((100% - var(--container)) / 2 + 12px));
+  height: 64px;
+  border-radius: 18px;
+  background: rgba(29, 30, 31, 0.28);
+  backdrop-filter: blur(18px) saturate(1.5);
+  -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border: 1px solid rgba(243, 238, 229, 0.18);
+  box-shadow: 0 10px 40px -20px rgba(0, 0, 0, 0.5);
+}
+.header .header__inner {
+  max-width: none;
+  padding: 0 20px;
+}
+.header--solid {
+  background: rgba(243, 238, 229, 0.72);
+  backdrop-filter: blur(18px) saturate(1.6);
+  -webkit-backdrop-filter: blur(18px) saturate(1.6);
+  border-color: rgba(41, 42, 43, 0.1);
+  box-shadow: 0 12px 40px -24px rgba(41, 42, 43, 0.45);
+}
+.header .btn {
+  border-radius: 10px;
+}
+.header--menu-open {
+  border-color: transparent !important;
+}
+html {
+  scroll-padding-top: 92px;
+}
+
+/* Footer: wordmark first, then the rest */
+.footer {
+  padding-top: clamp(40px, 6vw, 80px);
+}
+.footer__giant {
+  margin: 0 0 clamp(40px, 6vw, 80px);
+  padding-bottom: clamp(24px, 3vw, 40px);
+  border-bottom: 1px solid var(--rule-light);
+  color: rgba(243, 238, 229, 0.1);
+}
