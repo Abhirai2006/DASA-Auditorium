@@ -166,11 +166,11 @@ export const legacy = [
 ];
 
 export const galleryItems = [
-  { render: "facade", label: "The arcade at dusk", ratio: "wide" },
-  { render: "doors", label: "Main doors into the foyer", ratio: "tall" },
-  { render: "seats", label: "Seating in the main auditorium", ratio: "square" },
-  { render: "stage", label: "The stage", ratio: "square" },
-  { render: "arcade", label: "Arches and glazed bays", ratio: "wide" },
-  { render: "hall", label: "The hall from the back rows", ratio: "square" },
-  { render: "foyer", label: "Foyer", ratio: "square" },
+  { photo: "danceSolo", ratio: "wide" },
+  { photo: "yakshaganaPortrait", ratio: "tall" },
+  { photo: "musicHarmonium", ratio: "square" },
+  { photo: "schoolChoir", ratio: "square" },
+  { photo: "craftsPottery", ratio: "wide" },
+  { photo: "puppets", ratio: "square" },
+  { photo: "children", ratio: "square" },
 ] as const;
