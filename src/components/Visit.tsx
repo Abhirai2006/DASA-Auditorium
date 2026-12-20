@@ -4,6 +4,7 @@ import EnquiryForm from "./EnquiryForm";
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import { nav, site } from "@/lib/site";
+import { photos } from "@/lib/photos";
 
 // Simple outline brand icons (the icon library no longer ships brand logos).
 type IconProps = { size?: number; "aria-hidden"?: boolean | "true" };
@@ -245,22 +246,11 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
             <span>Supported by {site.supporter}</span>
           </div>
           <p className="footer__credits">
-            The 3D building is an artistic impression, not the final architecture. 3D models:{" "}
-            <a href="https://sketchfab.com/3d-models/sitar-0c947b6d9811403c8330eab1c2d4b247" target="_blank" rel="noreferrer">
-              &ldquo;Sitar&rdquo;
-            </a>{" "}
-            by scottpacker54 and{" "}
-            <a
-              href="https://sketchfab.com/3d-models/indian-harmonium-8c691db40a3e47da8c14952e345b6615"
-              target="_blank"
-              rel="noreferrer"
-            >
-              &ldquo;Indian Harmonium&rdquo;
-            </a>{" "}
-            by anandmohan662, via Sketchfab, licensed{" "}
-            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">
-              CC BY 4.0
-            </a>
+            Photographs on this preview are representative images from Unsplash, not taken at DASA, by{" "}
+            {Object.values(photos)
+              .map((ph) => ph.credit)
+              .filter((c, i, all) => all.indexOf(c) === i)
+              .join(", ")}
             .
           </p>
         </div>
