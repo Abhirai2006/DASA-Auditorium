@@ -1,94 +1,104 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { useCallback, useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import Placeholder from "./Placeholder";
+import { heroSlides, photos } from "@/lib/photos";
 import { site } from "@/lib/site";
 
-const ease = [0.22, 1, 0.36, 1] as const;
+const DURATION = 6500; // ms per slide
 
+/**
+ * Full-screen photo slideshow. Slides crossfade with a slow zoom; the art-form
+ * labels below double as progress bars and let visitors jump between slides.
+ * Pauses while the tab is hidden or the visitor is using the controls.
+ */
 export default function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  // Shown only when the 3D journey can't run (no WebGL).
-  const start = 0.15;
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const count = heroSlides.length;
 
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "18%"]);
-  const contentY = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
-  const fade = useTransform(scrollYProgress, [0, 0.8], [1, 0.2]);
+  const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
 
-  // Stage light follows the pointer.
-  const onMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (reduce || e.pointerType !== "mouse") return;
-    const r = e.currentTarget.getBoundingClientRect();
-    e.currentTarget.style.setProperty("--mx", `${((e.clientX - r.left) / r.width) * 100}%`);
-    e.currentTarget.style.setProperty("--my", `${((e.clientY - r.top) / r.height) * 100}%`);
-  };
+  useEffect(() => {
+    if (paused) return;
+    const t = window.setTimeout(() => go(index + 1), DURATION);
+    return () => window.clearTimeout(t);
+  }, [index, paused, go]);
 
-  const line = (text: React.ReactNode, i: number) => (
-    <span className="line" key={i}>
-      <motion.span
-        initial={reduce ? false : { y: "110%" }}
-        animate={{ y: "0%" }}
-        transition={{ duration: 1.1, delay: start + i * 0.1, ease }}
-      >
-        {text}
-      </motion.span>
-    </span>
-  );
-
-  const fadeUp = (d: number) => ({
-    initial: reduce ? false : { opacity: 0, y: 20 },
-    animate: { opacity: 1, y: 0 },
-    transition: { duration: 0.9, delay: start + d, ease },
-  });
+  useEffect(() => {
+    const onVis = () => setPaused(document.hidden);
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
 
   return (
-    <section className="hero" id="top" ref={ref} onPointerMove={onMove} aria-labelledby="hero-title">
-      <motion.div className="hero__bg" style={reduce ? undefined : { y: bgY }}>
-        <Placeholder label="Exterior render / venue film" tone="olive" art="facade" />
-      </motion.div>
-      <div className="hero__spot" aria-hidden="true" />
+    <section className="hero" id="top" aria-label="Introduction">
+      <div className="hero__slides" aria-hidden="true">
+        {heroSlides.map((s, i) => {
+          const ph = photos[s.photo];
+          return (
+            // eslint-disable-next-line @next/next/no-img-element -- static export; images are pre-sized WebP
+            <img
+              key={s.photo}
+              className={`hero__img ${i === index ? "is-active" : ""}`}
+              src={ph.src}
+              alt=""
+              width={ph.w}
+              height={ph.h}
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "low"}
+              decoding="async"
+            />
+          );
+        })}
+      </div>
+      <div className="hero__shade" aria-hidden="true" />
 
-      <motion.div className="container hero__content" style={reduce ? undefined : { y: contentY, opacity: fade }}>
-        <motion.div className="hero__kicker" {...fadeUp(0)}>
-          <span>{site.region}</span>
-        </motion.div>
-
-        <h1 className="display h1 hero__title" id="hero-title">
-          {line("More than", 0)}
-          {line(
-            "a venue.",
-            1
-          )}
-        </h1>
-
-        <div className="hero__bottom">
-          <motion.p className="hero__name" {...fadeUp(0.35)}>
-            <strong>{site.name}</strong>
-            The auditorium is the space; the institution is the impact.
-          </motion.p>
-          <motion.p className="hero__positioning" {...fadeUp(0.45)}>
-            {site.positioning.map((l) => (
-              <span key={l}>{l}</span>
-            ))}
-          </motion.p>
-          <motion.div className="hero__actions" {...fadeUp(0.55)}>
-            <a className="btn" href="#whats-on">
-              What&apos;s on <ArrowRight size={16} aria-hidden="true" />
-            </a>
-            <a className="btn btn--ghost" href="#enquire">
-              Hire the venue
-            </a>
-          </motion.div>
+      <div className="container hero__content">
+        <p className="hero__kicker">Dharwad, Karnataka</p>
+        <h1 className="hero__title">{site.name}</h1>
+        <p className="hero__sub">
+          A home for music, dance, theatre, learning and community, with an indoor auditorium and an open-air
+          amphitheatre.
+        </p>
+        <div className="hero__actions">
+          <a className="btn" href="#whats-on">
+            What&apos;s on <ArrowRight size={16} aria-hidden="true" />
+          </a>
+          <a className="btn btn--ghost" href="#enquire">
+            Hire the venue
+          </a>
         </div>
-      </motion.div>
+      </div>
 
-      <span className="hero__scroll" aria-hidden="true">
-        Scroll
-      </span>
+      <div
+        className="container hero__nav"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+      >
+        <ol className="hero__tabs" aria-label="Slides">
+          {heroSlides.map((s, i) => (
+            <li key={s.photo}>
+              <button
+                className={`hero__tab ${i === index ? "is-active" : ""} ${paused && i === index ? "is-paused" : ""}`}
+                aria-current={i === index ? "true" : undefined}
+                onClick={() => go(i)}
+                style={{ "--dur": `${DURATION}ms` } as React.CSSProperties}
+              >
+                <span className="hero__bar" aria-hidden="true">
+                  <i key={i === index ? `on-${index}` : "off"} />
+                </span>
+                {s.label}
+              </button>
+            </li>
+          ))}
+        </ol>
+        <p className="hero__credit">
+          Photo: {photos[heroSlides[index].photo].credit} / Unsplash. Representative image.
+        </p>
+      </div>
     </section>
   );
 }
