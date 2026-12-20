@@ -4,19 +4,21 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import { categoryName } from "./EventCard";
-import { events, formatDateRange, formatTimeRange, isPast, sortByDate, todayYmd } from "@/lib/events";
+import { formatDateRange, formatTimeRange, isPast, sortByDate, todayYmd } from "@/lib/events";
 import { photoFor } from "@/lib/photos";
 import { useClientValue } from "@/lib/useClientValue";
+import { useEvents } from "@/lib/content";
 
 const DURATION = 7000;
 
 /** NCPA-style banner carousel of the next few events, straight after the hero. */
 export default function FeaturedCarousel() {
   const today = useClientValue<string | null>(todayYmd, null);
+  const events = useEvents();
   const list = useMemo(() => {
     const sorted = sortByDate(events);
     return (today ? sorted.filter((e) => !isPast(e, today)) : sorted).slice(0, 5);
-  }, [today]);
+  }, [today, events]);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const count = list.length;
@@ -61,7 +63,7 @@ export default function FeaturedCarousel() {
             return (
               <article key={e.slug} className={`feature ${i === index ? "is-active" : ""}`} aria-hidden={i !== index}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
-                <img className="feature__img" src={ph.src} alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" />
+                <img className="feature__img" src={e.poster ?? ph.src} alt={ph.alt} width={ph.w} height={ph.h} loading="lazy" />
                 <div className="feature__body">
                   <p className="feature__meta">
                     <span>{categoryName(e.category)}</span>
@@ -79,10 +81,10 @@ export default function FeaturedCarousel() {
                     </li>
                   </ul>
                   <div className="feature__actions">
-                    <Link className="btn" href={`/events/${e.slug}/`} tabIndex={i === index ? 0 : -1}>
+                    <Link className="btn" href={`/event/?slug=${e.slug}`} tabIndex={i === index ? 0 : -1}>
                       View event <ArrowRight size={16} aria-hidden="true" />
                     </Link>
-                    <Link className="btn btn--ghost" href={`/events/${e.slug}/#event-enquiry`} tabIndex={i === index ? 0 : -1}>
+                    <Link className="btn btn--ghost" href={`/event/?slug=${e.slug}#event-enquiry`} tabIndex={i === index ? 0 : -1}>
                       Enquire
                     </Link>
                   </div>
