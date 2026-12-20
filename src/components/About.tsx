@@ -1,4 +1,4 @@
-import { Render } from "./Placeholder";
+import { photos } from "@/lib/photos";
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import { site, spaces } from "@/lib/site";
@@ -29,8 +29,16 @@ export default function About() {
 
         <div className="about__body">
           <Reveal className="about__figure">
-            <Render name="arcade" alt="The arcade and glazed bays at dusk" />
-            <p className="caption">The arcade at dusk. Artistic impression; photographs to follow.</p>
+            {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
+            <img
+              className="photo"
+              src={photos.musicConcert.src}
+              alt={photos.musicConcert.alt}
+              width={photos.musicConcert.w}
+              height={photos.musicConcert.h}
+              loading="lazy"
+            />
+            <p className="caption">Representative photograph: {photos.musicConcert.credit} / Unsplash.</p>
           </Reveal>
 
           <Reveal className="about__facts" delay={0.1}>
