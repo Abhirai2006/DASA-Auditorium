@@ -30,45 +30,39 @@ export type Caption = {
   align?: "left" | "right" | "center";
 };
 
-// Copy follows the content pack. Times are fractions of the journey.
+// Copy follows the content pack, in the client's own words where possible.
 export const captions: Caption[] = [
   {
     from: 0.1,
     to: 0.22,
     eyebrow: "Dharwad, Karnataka",
     title: "More than a venue.",
-    body: "A cultural institution, a platform for opportunity and a catalyst for community development.",
+    body: "The auditorium is the space. The institution is the impact.",
     align: "left",
   },
   {
     from: 0.25,
     to: 0.37,
-    eyebrow: "Step inside",
-    title: "Every art form, under one roof.",
-    body: "Music, dance, theatre, storytelling, talks, exhibitions and workshops.",
+    eyebrow: "Programme",
+    title: "Music, dance, theatre, talks, exhibitions and workshops.",
+    body: "Classical, folk and contemporary, from masterclasses to school and college showcases.",
     align: "right",
   },
   {
     from: 0.41,
     to: 0.53,
     eyebrow: "Legacy",
-    title: "In honour of Dr. Annajirao Sirur.",
-    body: "A physician who made Dharwad his home in 1912, remembered for his generosity.",
+    title: "Named for Dr. Annajirao Sirur.",
+    body: "A Chennai-trained physician who made Dharwad his home in 1912, remembered for his generosity to patients in need.",
     align: "left",
   },
   {
     from: 0.57,
-    to: 0.7,
+    to: 0.72,
     eyebrow: "The hall",
-    title: "Around 400 seats, close to the stage.",
-    body: "Alongside an open-air amphitheatre, a rehearsal room, a conference room and an exhibition space.",
+    title: "About 400 seats.",
+    body: "With an open-air amphitheatre, a rehearsal room, a conference room and an exhibition space alongside.",
     align: "right",
-  },
-  {
-    from: 0.73,
-    to: 0.83,
-    title: "The auditorium is the space.",
-    align: "center",
   },
 ];
 
