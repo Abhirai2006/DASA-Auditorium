@@ -1,5 +1,6 @@
 import { photos } from "@/lib/photos";
 import Reveal from "./Reveal";
+import ParallaxPhoto from "./ParallaxPhoto";
 import SectionHead from "./SectionHead";
 import { site, spaces } from "@/lib/site";
 
@@ -28,18 +29,12 @@ export default function About() {
         />
 
         <div className="about__body">
-          <Reveal className="about__figure">
-            {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
-            <img
-              className="photo"
-              src={photos.musicConcert.src}
-              alt={photos.musicConcert.alt}
-              width={photos.musicConcert.w}
-              height={photos.musicConcert.h}
-              loading="lazy"
-            />
-            <p className="caption">Representative photograph: {photos.musicConcert.credit} / Unsplash.</p>
-          </Reveal>
+          <div className="about__figure about__collage">
+            <ParallaxPhoto photo={photos.musicConcert} className="collage__a" strength={8} />
+            <ParallaxPhoto photo={photos.danceSolo} className="collage__b" strength={16} />
+            <ParallaxPhoto photo={photos.schoolChoir} className="collage__c" strength={22} />
+            <p className="caption collage__caption">Representative photographs from Unsplash.</p>
+          </div>
 
           <Reveal className="about__facts" delay={0.1}>
             <dl>
