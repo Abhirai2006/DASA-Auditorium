@@ -3,7 +3,9 @@
 // a Supabase table when the admin panel is built.
 
 export type EventItem = {
+  id?: string;
   slug: string;
+  poster?: string; // uploaded poster (admin); falls back to a category photo
   title: string;
   date: string; // YYYY-MM-DD (start date)
   endDate?: string; // YYYY-MM-DD, for multi-day events
