@@ -27,23 +27,13 @@ server build (OpenNext), which fails for this static site.
 | Static files served from | `out` (set in `wrangler.jsonc`) |
 | Node version | 22 (set by `.nvmrc`) |
 
-## The 3D journey
+## Photographs
 
-The home page opens with a scroll-driven walk into a stylised DASA: plaza at dusk, the
-arcade, the doors, the foyer, the hall and the stage. It's built with three.js and
-react-three-fiber in `src/components/journey/`.
-
-- The building is an artistic impression built in code, not the real architecture. Swap
-  in the architect's model when it's available.
-- Materials (`public/textures/`) and the sky (`public/env/sky.webp`) come from Poly Haven
-  (CC0). The potted plant (`public/models/plant.glb`) is also Poly Haven (CC0). The sitar
-  and harmonium come from Sketchfab under CC BY 4.0 and are credited in the footer.
-- The stills in `public/images/render-*.webp` are rendered from the same scene and are
-  used as "artistic impression" images until real photographs arrive.
-- Weaker devices get a lighter version automatically. Add `?quality=full` or
-  `?quality=lite` to the URL to force a tier for testing. Without WebGL, the 2D hero shows.
-- Sound plays one real recording, muffled on the plaza and clearer inside. It stays hidden
-  until a recording is set in `AMBIENCE` in `src/components/journey/sound.ts`.
+The hero slideshow, "Coming up" carousel, art-form cards, event images and gallery use
+representative photographs from Unsplash (free under the Unsplash License), in
+`public/photos/`. None were taken at DASA. They are listed, with credits, in
+`src/lib/photos.ts`; replace them with DASA's own photographs as they arrive. The footer
+credits the photographers.
 
 ## Fonts
 
