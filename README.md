@@ -35,12 +35,19 @@ react-three-fiber in `src/components/journey/`.
 
 - The building is an artistic impression built in code, not the real architecture. Swap
   in the architect's model when it's available.
-- Weaker devices get a lighter version automatically, and the page also drops to it if
-  the frame rate falls. Without WebGL, the 2D hero (`Hero.tsx`) shows instead.
-- Sound is generated in the browser (Web Audio), with no audio files, and is off until
-  the visitor turns it on.
-- The stage props in `public/models/` come from Sketchfab under CC BY 4.0 and are credited
-  in the footer. Keep that credit if they stay.
+- Materials (`public/textures/`) and the sky (`public/env/sky.webp`) come from Poly Haven
+  (CC0). The potted plant (`public/models/plant.glb`) is also Poly Haven (CC0). The sitar
+  and harmonium come from Sketchfab under CC BY 4.0 and are credited in the footer.
+- The stills in `public/images/render-*.webp` are rendered from the same scene and are
+  used as "artistic impression" images until real photographs arrive.
+- Weaker devices get a lighter version automatically. Add `?quality=full` or
+  `?quality=lite` to the URL to force a tier for testing. Without WebGL, the 2D hero shows.
+- Sound plays one real recording, muffled on the plaza and clearer inside. It stays hidden
+  until a recording is set in `AMBIENCE` in `src/components/journey/sound.ts`.
+
+## Fonts
+
+Gambarino (headlines) and Switzer (text) from Fontshare, self-hosted in `public/fonts/`.
 
 ## Where things live
 
