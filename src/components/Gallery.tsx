@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
-import { Render } from "./Placeholder";
+import { photos } from "@/lib/photos";
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import { galleryItems } from "@/lib/site";
@@ -55,25 +55,26 @@ export default function Gallery() {
         <SectionHead
           id="gallery-title"
           label="Gallery"
-          title="The building"
-          intro={<p>Photographs of the auditorium, the amphitheatre and the other spaces will be added here.</p>}
+          title="Performances & people"
+          intro={<p>Representative photographs of the performances and activities DASA will host. DASA&apos;s own photographs, including the building, will replace them.</p>}
         />
 
         <div className="gallery__grid">
           {galleryItems.map((g, i) => (
             <Reveal
-              key={g.label}
+              key={g.photo}
               delay={(i % 4) * 0.05}
               className={`gallery__item gallery__item--${g.ratio}`}
               style={{ position: "relative" }}
             >
               <button
                 onClick={() => open(i)}
-                aria-label={`Open ${g.label}`}
+                aria-label={`Open photo: ${photos[g.photo].alt}`}
                 style={{ position: "absolute", inset: 0, width: "100%", textAlign: "left" }}
                 className="gallery__item"
               >
-                <Render name={g.render} alt={g.label} />
+                {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
+                <img className="photo" src={photos[g.photo].src} alt="" loading="lazy" decoding="async" />
                 <span className="gallery__zoom" aria-hidden="true">
                   <Maximize2 size={16} />
                 </span>
@@ -96,7 +97,9 @@ export default function Gallery() {
             transition={{ duration: 0.35 }}
           >
             <div className="lightbox__top">
-              <span>{galleryItems[index].label}</span>
+              <span>
+                {photos[galleryItems[index].photo].alt}. Photo: {photos[galleryItems[index].photo].credit} / Unsplash
+              </span>
               <button ref={closeRef} className="icon-btn" onClick={close} aria-label="Close gallery">
                 <X size={18} />
               </button>
@@ -118,7 +121,8 @@ export default function Gallery() {
                     else if (info.offset.x > 80) go(-1);
                   }}
                 >
-                  <Render name={galleryItems[index].render} alt={galleryItems[index].label} />
+                  {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
+                  <img className="photo photo--contain" src={photos[galleryItems[index].photo].src} alt={photos[galleryItems[index].photo].alt} />
                 </motion.div>
               </AnimatePresence>
             </div>
