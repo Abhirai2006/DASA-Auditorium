@@ -31,27 +31,3 @@ export default function Placeholder({
     </div>
   );
 }
-
-/** A still rendered from the 3D model, clearly captioned as an impression. */
-export function Render({
-  name,
-  alt,
-  className = "",
-}: {
-  name: "facade" | "arcade" | "doors" | "foyer" | "hall" | "seats" | "stage";
-  alt: string;
-  className?: string;
-}) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element -- static export, images are already optimised WebP
-    <img
-      className={`render ${className}`}
-      src={`/images/render-${name}.webp`}
-      alt={`${alt} (artistic impression)`}
-      width={1600}
-      height={1000}
-      loading="lazy"
-      decoding="async"
-    />
-  );
-}
