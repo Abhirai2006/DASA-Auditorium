@@ -2594,3 +2594,321 @@ img.poster {
   text-transform: uppercase;
   opacity: 0.6;
 }
+
+/* ==========================================================================
+   Announcement banner (set in Admin → Site details)
+   ========================================================================== */
+.announcement {
+  position: relative;
+  z-index: 101;
+  padding: 10px var(--gutter);
+  background: var(--terracotta-ink);
+  color: var(--ivory);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ==========================================================================
+   Admin
+   ========================================================================== */
+.admin-shell {
+  min-height: 100svh;
+  background: var(--ivory);
+  color: var(--charcoal);
+}
+.admin-center {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.admin-card {
+  display: grid;
+  gap: 16px;
+  width: min(420px, 100%);
+  padding: 32px;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+.admin-card h1,
+.admin-head h1 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 34px;
+  line-height: 1.1;
+}
+.admin-bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  padding: 12px clamp(16px, 3vw, 32px);
+  background: var(--ink);
+  color: var(--ivory);
+}
+.admin-brand {
+  font-family: var(--font-display);
+  font-size: 22px;
+  letter-spacing: 0.06em;
+}
+.admin-brand span {
+  font-family: var(--font-body);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sandstone);
+}
+.admin-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  flex: 1;
+}
+.admin-tabs button {
+  padding: 8px 12px;
+  font-size: 14px;
+  color: rgba(243, 238, 229, 0.7);
+}
+.admin-tabs button[aria-current="page"] {
+  color: var(--ivory);
+  box-shadow: inset 0 -2px 0 var(--terracotta);
+}
+.admin-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.admin-main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px clamp(16px, 3vw, 32px) 80px;
+}
+.admin-main h2 {
+  margin: 32px 0 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--taupe);
+}
+.admin-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.admin-field {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.admin-field > span {
+  font-weight: 600;
+}
+.admin-field small {
+  color: var(--taupe);
+}
+.admin-field input:not([type="file"]):not([type="checkbox"]),
+.admin-field select,
+.admin-field textarea,
+.admin-photos input {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 15px;
+  color: var(--charcoal);
+  background: #fff;
+  border: 1px solid rgba(41, 42, 43, 0.3);
+  border-radius: 4px;
+}
+.admin-field input:focus,
+.admin-field select:focus,
+.admin-field textarea:focus,
+.admin-photos input:focus {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 1px;
+}
+.admin-form {
+  display: grid;
+  gap: 18px;
+}
+.admin-grid {
+  display: grid;
+  gap: 18px;
+}
+@media (min-width: 720px) {
+  .admin-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.admin-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 15px;
+}
+.admin-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--terracotta-ink);
+}
+.admin-poster {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  align-items: flex-start;
+}
+.admin-poster img,
+.admin-thumb--lg {
+  width: 200px;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.admin-thumb {
+  display: block;
+  width: 72px;
+  height: 54px;
+  background: var(--paper);
+}
+.admin-list,
+.admin-enquiries {
+  display: grid;
+  gap: 8px;
+}
+.admin-list li {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  gap: 16px;
+  align-items: center;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+.admin-list img {
+  width: 72px;
+  height: 54px;
+  object-fit: cover;
+}
+.admin-list small,
+.admin-enquiries small {
+  display: block;
+  color: var(--taupe);
+  font-size: 13px;
+}
+.admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.admin-actions button,
+.admin-filter button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  font-size: 13px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  background: #fff;
+}
+.admin-actions button:hover:not(:disabled),
+.admin-filter button:hover {
+  border-color: var(--charcoal);
+}
+.admin-actions button:disabled {
+  opacity: 0.35;
+}
+.admin-actions .danger {
+  color: #b3261e;
+}
+.admin-filter {
+  display: flex;
+  gap: 4px;
+}
+.admin-filter button[aria-pressed="true"] {
+  background: var(--charcoal);
+  color: var(--ivory);
+  border-color: var(--charcoal);
+}
+.admin-upload {
+  margin-bottom: 24px;
+  padding: 18px;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+@media (min-width: 900px) {
+  .admin-upload {
+    grid-template-columns: 1.2fr 1fr 1fr auto;
+    align-items: end;
+  }
+}
+.admin-photos {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.admin-photos li {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+.admin-photos img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+.admin-enquiries li {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid var(--rule);
+}
+.admin-enquiries a {
+  color: var(--terracotta-ink);
+  text-decoration: underline;
+}
+.admin-enquiries dl {
+  display: grid;
+  gap: 4px;
+  font-size: 14px;
+}
+.admin-enquiries dl div {
+  display: grid;
+  grid-template-columns: 160px 1fr;
+  gap: 12px;
+}
+.admin-enquiries dt {
+  color: var(--taupe);
+}
+.admin-empty,
+.admin-hint {
+  color: var(--taupe);
+  font-size: 14px;
+}
+.admin-hint {
+  margin-top: 24px;
+}
+.admin-notice {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  background: #fff;
+  border-left: 3px solid var(--terracotta-ink);
+  font-size: 14px;
+}
+.admin-error {
+  color: #b3261e;
+  font-size: 14px;
+}
