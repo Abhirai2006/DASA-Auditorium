@@ -27,7 +27,7 @@ export default function EventCard({ event }: { event: EventItem }) {
       <div className="event-card__body">
         <span className="event-card__cat">{categoryName(event.category)}</span>
         <h3 className="event-card__title">
-          <Link href={`/events/${event.slug}/`}>{event.title}</Link>
+          <Link href={`/event/?slug=${event.slug}`}>{event.title}</Link>
         </h3>
         <ul className="event-card__facts">
           <li>
