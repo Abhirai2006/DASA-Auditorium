@@ -22,7 +22,7 @@ export default function Spaces() {
   const look = art[current.id as keyof typeof art];
 
   return (
-    <section className="sec sec--dark" id="spaces" aria-labelledby="spaces-title">
+    <section className="sec sec--terra" id="spaces" aria-labelledby="spaces-title">
       <div className="container">
         <SectionHead
           id="spaces-title"
