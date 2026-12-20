@@ -7,7 +7,6 @@ export const site = {
   shortName: "DASA",
   shortBrand: "DASA Dharwad",
   region: "Dharwad, Karnataka, India",
-  openingLabel: "Opening 2027",
   positioning: [
     "A cultural institution.",
     "A platform for opportunity.",
@@ -32,7 +31,6 @@ export const site = {
 export const nav = [
   { id: "about", label: "About" },
   { id: "spaces", label: "Spaces" },
-  { id: "programmes", label: "Programmes" },
   { id: "whats-on", label: "What's On" },
   { id: "legacy", label: "Legacy" },
   { id: "gallery", label: "Gallery" },
@@ -168,12 +166,11 @@ export const legacy = [
 ];
 
 export const galleryItems = [
-  { label: "Exterior elevation", ratio: "wide" },
-  { label: "Main auditorium, wide shot", ratio: "tall" },
-  { label: "Stage view", ratio: "square" },
-  { label: "Open-air amphitheatre", ratio: "wide" },
-  { label: "Seating & audience view", ratio: "square" },
-  { label: "Foyer & entrance", ratio: "tall" },
-  { label: "Rehearsal room", ratio: "square" },
-  { label: "Art exhibition space", ratio: "wide" },
+  { render: "facade", label: "The arcade at dusk", ratio: "wide" },
+  { render: "doors", label: "Main doors into the foyer", ratio: "tall" },
+  { render: "seats", label: "Seating in the main auditorium", ratio: "square" },
+  { render: "stage", label: "The stage", ratio: "square" },
+  { render: "arcade", label: "Arches and glazed bays", ratio: "wide" },
+  { render: "hall", label: "The hall from the back rows", ratio: "square" },
+  { render: "foyer", label: "Foyer", ratio: "square" },
 ] as const;
