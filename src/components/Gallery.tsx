@@ -3,10 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
-import { photos } from "@/lib/photos";
+import { useGallery } from "@/lib/content";
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
-import { galleryItems } from "@/lib/site";
 import { lockScroll } from "./SmoothScroll";
 
 export default function Gallery() {
@@ -15,6 +14,7 @@ export default function Gallery() {
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
+  const galleryItems = useGallery();
   const count = galleryItems.length;
 
   const open = (i: number) => {
@@ -62,19 +62,19 @@ export default function Gallery() {
         <div className="gallery__grid">
           {galleryItems.map((g, i) => (
             <Reveal
-              key={g.photo}
+              key={g.src}
               delay={(i % 4) * 0.05}
-              className={`gallery__item gallery__item--${g.ratio}`}
+              className={`gallery__item gallery__item--${["wide", "tall", "square", "square", "wide", "square", "square"][i % 7]}`}
               style={{ position: "relative" }}
             >
               <button
                 onClick={() => open(i)}
-                aria-label={`Open photo: ${photos[g.photo].alt}`}
+                aria-label={`Open photo: ${g.caption}`}
                 style={{ position: "absolute", inset: 0, width: "100%", textAlign: "left" }}
                 className="gallery__item"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
-                <img className="photo" src={photos[g.photo].src} alt="" loading="lazy" decoding="async" />
+                <img className="photo" src={g.src} alt="" loading="lazy" decoding="async" />
                 <span className="gallery__zoom" aria-hidden="true">
                   <Maximize2 size={16} />
                 </span>
@@ -98,7 +98,8 @@ export default function Gallery() {
           >
             <div className="lightbox__top">
               <span>
-                {photos[galleryItems[index].photo].alt}. Photo: {photos[galleryItems[index].photo].credit} / Unsplash
+                {galleryItems[index].caption}
+                {galleryItems[index].credit ? `. Photo: ${galleryItems[index].credit}` : ""}
               </span>
               <button ref={closeRef} className="icon-btn" onClick={close} aria-label="Close gallery">
                 <X size={18} />
@@ -122,7 +123,7 @@ export default function Gallery() {
                   }}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
-                  <img className="photo photo--contain" src={photos[galleryItems[index].photo].src} alt={photos[galleryItems[index].photo].alt} />
+                  <img className="photo photo--contain" src={galleryItems[index].src} alt={galleryItems[index].caption} />
                 </motion.div>
               </AnimatePresence>
             </div>
