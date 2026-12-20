@@ -1,4 +1,5 @@
 import Header from "@/components/Header";
+import Announcement from "@/components/Announcement";
 import Hero from "@/components/Hero";
 import FeaturedCarousel from "@/components/FeaturedCarousel";
 import ArtForms from "@/components/ArtForms";
@@ -13,6 +14,7 @@ import ToTop from "@/components/ToTop";
 export default function Home() {
   return (
     <>
+      <Announcement />
       <Header />
       <main id="main">
         <Hero />
