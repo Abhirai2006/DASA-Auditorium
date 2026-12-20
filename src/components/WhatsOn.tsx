@@ -18,7 +18,6 @@ import EventCard, { categoryName } from "./EventCard";
 import Poster from "./Poster";
 import SectionHead from "./SectionHead";
 import {
-  events,
   formatDateRange,
   formatLongDate,
   formatTimeRange,
@@ -30,6 +29,7 @@ import {
 } from "@/lib/events";
 import { programmes } from "@/lib/site";
 import { useClientValue } from "@/lib/useClientValue";
+import { useEvents } from "@/lib/content";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -54,7 +54,8 @@ export default function WhatsOn() {
     return () => window.removeEventListener("dasa:filter", onFilter);
   }, []);
 
-  const sorted = useMemo(() => sortByDate(events), []);
+  const events = useEvents();
+  const sorted = useMemo(() => sortByDate(events), [events]);
   const upcomingAll = today ? sorted.filter((e) => !isPast(e, today)) : sorted;
   const past = today ? sorted.filter((e) => isPast(e, today)).reverse() : [];
   const upcoming = category === "all" ? upcomingAll : upcomingAll.filter((e) => e.category === category);
@@ -244,10 +245,10 @@ function Featured({ event }: { event: EventItem }) {
           </li>
         </ul>
         <div className="featured__actions">
-          <Link className="btn" href={`/events/${event.slug}/`}>
+          <Link className="btn" href={`/event/?slug=${event.slug}`}>
             Event details <ArrowRight size={16} aria-hidden="true" />
           </Link>
-          <Link className="btn btn--ghost" href={`/events/${event.slug}/#event-enquiry`}>
+          <Link className="btn btn--ghost" href={`/event/?slug=${event.slug}#event-enquiry`}>
             Enquire
           </Link>
         </div>
@@ -369,7 +370,7 @@ function Calendar({ list, today }: { list: EventItem[]; today: string | null }) 
           </div>
         ) : (
           agenda.map((e) => (
-            <Link key={e.slug} href={`/events/${e.slug}/`} className="agenda-item">
+            <Link key={e.slug} href={`/event/?slug=${e.slug}`} className="agenda-item">
               <Poster event={e} showTag={false} />
               <div>
                 <div className="agenda-item__title">{e.title}</div>
