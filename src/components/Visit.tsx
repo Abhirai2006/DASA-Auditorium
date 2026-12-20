@@ -6,7 +6,6 @@ import EnquiryForm from "./EnquiryForm";
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import { nav, site } from "@/lib/site";
-import { photos } from "@/lib/photos";
 import { useSettings } from "@/lib/content";
 
 // Simple outline brand icons (the icon library no longer ships brand logos).
@@ -204,6 +203,10 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
 
       <footer className="footer">
         <div className="container">
+          <div className="footer__giant" aria-hidden="true">
+            DASA
+          </div>
+
           <div className="footer__top">
             <div>
               <p className="display footer__cta">
@@ -246,24 +249,12 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
             </div>
           </div>
 
-          <div className="footer__giant" aria-hidden="true">
-            DASA
-          </div>
-
           <div className="footer__bottom">
             <span>
               © {new Date().getFullYear()} {site.name}, {site.city}
             </span>
             <span>Supported by {site.supporter}</span>
           </div>
-          <p className="footer__credits">
-            Photographs on this preview are representative images from Unsplash, not taken at DASA, by{" "}
-            {Object.values(photos)
-              .map((ph) => ph.credit)
-              .filter((c, i, all) => all.indexOf(c) === i)
-              .join(", ")}
-            .
-          </p>
         </div>
       </footer>
     </>
