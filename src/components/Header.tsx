@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import BrandMark from "./BrandMark";
+import MusicButton from "./MusicButton";
 import { nav, site } from "@/lib/site";
 import { lockScroll } from "./SmoothScroll";
 
@@ -107,6 +108,7 @@ export default function Header({ onHome = true }: { onHome?: boolean }) {
             ))}
           </nav>
 
+          <MusicButton />
           <div className="header__cta">
             <a className="btn" href={href("enquire")}>
               Enquire <ArrowRight size={16} aria-hidden="true" />
