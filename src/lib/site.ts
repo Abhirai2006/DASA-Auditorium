@@ -25,7 +25,9 @@ export const site = {
     facebook: null as string | null, // TBC
     youtube: null as string | null, // TBC
   },
-  supporter: "Nilekani Philanthropies",
+  supporter: "Nandan Nilekani Philanthropies",
+  supporterLine: "Funded and supported by Nandan Nilekani Philanthropies",
+  trustName: "Dr. Annaji Sirur Auditorium Charity Trust (DASA)",
 };
 
 export const nav = [
