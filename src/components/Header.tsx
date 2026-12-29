@@ -53,8 +53,9 @@ export default function Header({ onHome = true }: { onHome?: boolean }) {
   // Highlight the section currently in view.
   useEffect(() => {
     if (!onHome) return;
-    const sections = nav
-      .map((n) => document.getElementById(n.id))
+    // "top" and "art-forms" have no menu item: reaching them clears the highlight.
+    const sections = [...nav.map((n) => n.id as string), "top", "art-forms"]
+      .map((id) => document.getElementById(id))
       .filter((el): el is HTMLElement => Boolean(el));
     const io = new IntersectionObserver(
       (entries) => {
