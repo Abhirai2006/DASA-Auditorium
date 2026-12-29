@@ -3100,3 +3100,54 @@ html {
   border-bottom: 1px solid var(--rule-light);
   color: rgba(243, 238, 229, 0.1);
 }
+
+/* ==========================================================================
+   Client feedback: funder, hirer events, booking in Spaces, trust page
+   ========================================================================== */
+.supporter__logo { border: 0; height: auto; padding: 0; width: min(100%, 320px); }
+.supporter__logo img, .funder img { display: block; width: 100%; height: auto; }
+.supporter__text { max-width: 34ch; }
+
+.funder { margin-top: 36px; display: grid; gap: 14px; justify-items: start; }
+.funder img { max-width: 240px; }
+.funder p { margin: 0; font-size: 15px; line-height: 1.5; }
+
+.event-card__org { font-size: 13px; color: var(--taupe); }
+.hirer-note {
+  margin-top: 24px;
+  padding: 16px 18px;
+  border-left: 3px solid var(--terracotta);
+  background: rgba(195, 117, 71, 0.08);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.hire {
+  margin-top: clamp(64px, 8vw, 112px);
+  padding-top: clamp(48px, 6vw, 80px);
+  border-top: 1px solid rgba(243, 238, 229, 0.25);
+}
+.hire__title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(30px, 3.4vw, 46px);
+  line-height: 1.1;
+  margin: 0 0 18px;
+}
+.hire__intro p { max-width: 44ch; line-height: 1.6; }
+
+.trust-hero__title { font-size: clamp(36px, 5vw, 72px); line-height: 1.05; max-width: 20ch; margin-top: 18px; }
+.trust { display: grid; gap: clamp(40px, 5vw, 64px); max-width: 760px; }
+.trust__block h2 {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(26px, 2.6vw, 34px);
+  margin: 0 0 12px;
+}
+.trust__block p { font-size: 17px; line-height: 1.65; margin: 0; }
+.trust__list { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.trust__list span { display: block; color: var(--taupe); font-size: 14px; }
+.footer__bottom a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.hire .form-card { color: var(--ink); }
+.trust-hero__eyebrow { display: block; margin-top: 40px; }
+.trust__tbc { color: var(--taupe); font-style: italic; }
