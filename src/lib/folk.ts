@@ -219,6 +219,8 @@ export type FigureOptions = {
   hop?: number;
   /** Raise both hands (joining the ring). 0..1 */
   join?: number;
+  /** Turn the head towards something: -1 left, 1 right. */
+  look?: number;
   color?: string;
   /** Colour used for detail cut into solid shapes; the wall behind. */
   gap?: string;
@@ -244,6 +246,7 @@ export function drawFigure(c: C, kind: Kind, t: number, o: FigureOptions) {
     p.bendR = mix(p.bendR, -1, join);
   }
 
+  if (o.look) p.tilt += o.look * 0.34 * (o.flip ? -1 : 1);
   const col = o.color ?? "#f6ebdc";
   const gap = o.gap ?? "#a0543a";
   c.save();
