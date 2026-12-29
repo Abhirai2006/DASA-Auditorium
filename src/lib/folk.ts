@@ -44,39 +44,93 @@ function ring(c: C, x: number, y: number, r: number) {
   c.arc(x, y, r, 0, TAU);
   c.stroke();
 }
-/** Two-bone limb from a to b; `bend` is the side the joint points to. */
-function limb(c: C, a: V, b: V, len: number, bend: number) {
+/** Two-bone leg from hip a to foot b; `bend` (1 or -1) is the side the knee points to. */
+function leg(c: C, a: V, b: V, len: number, bend: number) {
   const dx = b[0] - a[0];
   const dy = b[1] - a[1];
-  const d = Math.min(Math.hypot(dx, dy), len * 1.98) || 0.01;
-  const k = Math.hypot(dx, dy) || 0.01;
-  const end: V = [a[0] + (dx / k) * d, a[1] + (dy / k) * d];
+  const full = Math.hypot(dx, dy) || 0.01;
+  const d = Math.min(full, len * 1.99);
+  const end: V = [a[0] + (dx / full) * d, a[1] + (dy / full) * d];
   const h = Math.sqrt(Math.max(0, len * len - (d / 2) ** 2)) * bend;
-  const j: V = [(a[0] + end[0]) / 2 - (dy / k) * h, (a[1] + end[1]) / 2 + (dx / k) * h];
+  const j: V = [(a[0] + end[0]) / 2 - (dy / full) * h, (a[1] + end[1]) / 2 + (dx / full) * h];
   line(c, a, j, end);
   return end;
 }
 
+/**
+ * Arms are always two bones of fixed length, given as two angles in degrees:
+ * the upper arm and the forearm. 0 hangs straight down, 90 points away from the
+ * body, 180 points up. Both sides use the same numbers, so poses mirror.
+ */
+type Arm = [number, number];
+const UPPER = 15.5;
+const FORE = 15;
+const RAD = Math.PI / 180;
+const mixA = (a: Arm, b: Arm, t: number): Arm => [mix(a[0], b[0], t), mix(a[1], b[1], t)];
+
+function armPoints(s: V, a: Arm, side: number): [V, V] {
+  const e: V = [s[0] + Math.sin(a[0] * RAD) * UPPER * side, s[1] + Math.cos(a[0] * RAD) * UPPER];
+  return [e, [e[0] + Math.sin(a[1] * RAD) * FORE * side, e[1] + Math.cos(a[1] * RAD) * FORE]];
+}
+/** Angles that bring the hand from shoulder s to target h, with the elbow falling to one side. */
+function reach(s: V, h: V, side: number, bend: number): Arm {
+  const x = (h[0] - s[0]) * side;
+  const y = h[1] - s[1];
+  const d = Math.min(Math.max(Math.hypot(x, y), 4), (UPPER + FORE) * 0.985);
+  const to = Math.atan2(x, y) / RAD;
+  const off = Math.acos((UPPER * UPPER + d * d - FORE * FORE) / (2 * UPPER * d)) / RAD;
+  let a = to + off * bend;
+  const ex = Math.sin(a * RAD) * UPPER;
+  const ey = Math.cos(a * RAD) * UPPER;
+  const k = d / (Math.hypot(x, y) || 1);
+  let b = Math.atan2(x * k - ex, y * k - ey) / RAD;
+  if (a < -90) a += 360;
+  while (b - a > 180) b -= 360;
+  while (b - a < -180) b += 360;
+  return [a, b];
+}
+
 type Pose = {
   sway: number; bob: number; lean: number; tilt: number;
-  handL: V; handR: V; bendL: number; bendR: number;
+  armL: Arm; armR: Arm;
   footL: V; footR: V;
   sit?: number; // drop of the hips when seated
   skirt: number; // half width at the hem
 };
 
+/** Arms that hold nothing, and so may swing when the figure walks. */
+const FREE: Record<Kind, string> = {
+  dancer: "LR", drummer: "", piper: "", yaksha: "LR", kolata: "LR", child: "LR", potter: "", sitar: "", puppeteer: "",
+  actor: "L", reader: "", walker: "L", lamp: "L", doctor: "R", patient: "", sawyer: "", mother: "LR",
+};
+
+/** Feet of a figure walking to the right: the lifted foot swings forward, the other carries it. */
 function walkFeet(ph: number, stride = 11, lift = 8): [V, V] {
-  const f = (p: number): V => [Math.cos(p) * stride, -Math.max(0, Math.sin(p)) * lift];
+  const f = (p: number): V => [Math.cos(p) * stride, -Math.max(0, -Math.sin(p)) * lift];
   return [f(ph), f(ph + Math.PI)];
 }
+
+const shoulders = (p: Pose): [V, V] => {
+  const y = -76 + p.bob + (p.sit ?? 0);
+  return [[p.lean - 11, y], [p.lean + 11, y]];
+};
+const headAt = (p: Pose): V => [p.lean * 1.2 + p.tilt * 4, -89 + p.bob + (p.sit ?? 0)];
+const PIPE = (t: number) => 0.3 + Math.sin((t * TAU) / 4) * 0.14;
+const POT = 27;
 
 function pose(kind: Kind, t: number): Pose {
   const b = t * TAU; // one beat per second at t in seconds
   const p: Pose = {
-    sway: 0, bob: 0, lean: 0, tilt: 0,
-    handL: [-15, -52], handR: [15, -52], bendL: 1, bendR: -1,
-    footL: [-7, 0], footR: [7, 0], skirt: 13,
+    sway: 0, bob: 0, lean: 0, tilt: 0, armL: [24, 12], armR: [24, 12], footL: [-7, 0], footR: [7, 0], skirt: 13,
   };
+  /** Bring both hands to points in space (after lean, bob and sit are set). */
+  const hands = (l: V, r: V, bl: number, br: number) => {
+    const [sl, sr] = shoulders(p);
+    p.armL = reach(sl, l, -1, bl);
+    p.armR = reach(sr, r, 1, br);
+  };
+  const up: Arm = [122, 186];
+  const hip: Arm = [44, -58];
   switch (kind) {
     case "dancer": {
       const s = hold(b / 4);
@@ -84,10 +138,9 @@ function pose(kind: Kind, t: number): Pose {
       p.bob = -Math.abs(Math.sin(b / 2)) * 4;
       p.lean = Math.sin(b / 4) * 4;
       p.tilt = Math.sin(b / 2) * 0.22;
-      p.handR = mixV([13, -50], [17 + Math.sin(b) * 2, -104], s);
-      p.handL = mixV([-17 + Math.sin(b) * 2, -104], [-13, -50], s);
-      p.bendR = mix(-1, 1, s);
-      p.bendL = mix(-1, 1, s);
+      const w = Math.sin(b) * 9;
+      p.armR = mixA(hip, [up[0], up[1] + w], s);
+      p.armL = mixA([up[0], up[1] + w], hip, s);
       p.footL = [-8, -Math.max(0, Math.sin(b / 2)) * 10];
       p.footR = [8, -Math.max(0, -Math.sin(b / 2)) * 10];
       p.skirt = 15;
@@ -95,33 +148,35 @@ function pose(kind: Kind, t: number): Pose {
     }
     case "drummer": {
       p.bob = -Math.abs(Math.sin(b)) * 3;
-      p.lean = 3 + Math.sin(b / 2) * 2;
+      p.lean = 2 + Math.sin(b / 2) * 2;
       p.tilt = Math.sin(b) * 0.16;
-      p.handR = [31, -62 + Math.max(0, Math.sin(b)) * -14];
-      p.handL = [7, -60 + Math.max(0, -Math.sin(b)) * -13];
-      p.bendR = -1; p.bendL = -1;
+      // each hand lifts and falls on its own beat; the sticks land on the skin
+      const r = Math.pow(Math.max(0, Math.sin(b)), 0.7);
+      const l = Math.pow(Math.max(0, -Math.sin(b)), 0.7);
+      hands([mix(9, 3, l) + p.lean, mix(-59, -72, l) + p.bob], [mix(33, 37, r) + p.lean, mix(-59, -80, r) + p.bob], -1, -1);
       p.footL = [-10, -Math.max(0, Math.sin(b / 2)) * 7];
       p.footR = [8, -Math.max(0, -Math.sin(b / 2)) * 7];
       p.skirt = 10;
       break;
     }
-    case "piper":
+    case "piper": {
       p.sway = Math.sin(b / 4) * 3;
       p.lean = -2 + Math.sin(b / 4) * 4;
       p.bob = -Math.abs(Math.sin(b / 2)) * 2;
-      p.handR = [21 + p.lean, -77 + Math.sin(b / 4) * 4];
-      p.handL = [13 + p.lean, -80 + Math.sin(b / 4) * 3];
-      p.bendL = -1; p.bendR = 1;
+      const h = headAt(p);
+      const a = PIPE(t);
+      const on = (d: number): V => [h[0] + 6 + Math.cos(a) * d, h[1] + 2 + Math.sin(a) * d + 1.5];
+      hands(on(8), on(17 + Math.sin(b / 2) * 1.2), -1, -1);
       p.skirt = 11;
       break;
+    }
     case "yaksha": {
       const s = Math.sin(b / 2);
       p.bob = -Math.abs(s) * 5;
       p.lean = Math.sin(b / 4) * 5;
       p.tilt = Math.sin(b) * 0.1;
-      p.handR = [28, -76 - s * 14];
-      p.handL = [-28, -76 + s * 14];
-      p.bendR = -1; p.bendL = 1;
+      p.armR = [84 + s * 16, 152 + s * 30];
+      p.armL = [84 - s * 16, 152 - s * 30];
       p.footL = [-13, -Math.max(0, s) * 13];
       p.footR = [13, -Math.max(0, -s) * 13];
       p.skirt = 19;
@@ -131,8 +186,8 @@ function pose(kind: Kind, t: number): Pose {
       const s = hold(b / 2);
       p.bob = -Math.abs(Math.sin(b / 2)) * 5;
       p.sway = Math.sin(b / 2) * 3;
-      p.handR = mixV([22, -60], [9, -103], s);
-      p.handL = mixV([-22, -60], [-9, -103], s);
+      p.armR = mixA([62, 118], [146, 208], s); // out at the sides, then the sticks meet overhead
+      p.armL = mixA([62, 118], [146, 208], s);
       p.footL = [-8, -Math.max(0, Math.sin(b / 2)) * 11];
       p.footR = [8, -Math.max(0, -Math.sin(b / 2)) * 11];
       break;
@@ -140,71 +195,83 @@ function pose(kind: Kind, t: number): Pose {
     case "child": {
       const j = Math.max(0, Math.sin(b / 1.5));
       p.bob = -j * 13;
-      p.handR = [18, -98 - j * 14]; p.handL = [-18, -98 - j * 14];
-      p.bendR = 1; p.bendL = -1;
+      p.armR = [mix(96, 142, j), mix(140, 168, j)];
+      p.armL = [mix(96, 142, j), mix(140, 168, j)];
       p.footL = [-9, -j * 17]; p.footR = [9, -j * 17];
       p.tilt = Math.sin(b / 3) * 0.2;
       break;
     }
-    case "potter":
+    case "potter": {
       p.sit = 22;
-      p.lean = 9 + Math.sin(b / 4) * 1.5;
-      p.tilt = 0.25;
-      p.handR = [36, -30 + Math.sin(b / 4) * 4]; p.handL = [22, -28 + Math.sin(b / 4) * 4];
-      p.bendR = -1; p.bendL = -1;
+      p.lean = 14 + Math.sin(b / 4) * 1.2;
+      p.tilt = 0.3;
+      // both palms follow the wall of the pot as it rises
+      const w = potWidth(t) + 2;
+      const y = -24 + Math.sin(b / 4) * 4;
+      hands([POT - w, y], [POT + w, y], -1, 1);
       p.footL = [-14, 0]; p.footR = [12, 0];
       break;
-    case "sitar":
+    }
+    case "sitar": {
       p.sit = 26;
       p.lean = Math.sin(b / 4) * 3;
       p.tilt = Math.sin(b / 2) * 0.18;
-      p.handR = [13 + Math.sin(b * 2) * 1.6, -26]; p.handL = [-19, -62 + Math.sin(b / 4) * 9];
-      p.bendR = -1; p.bendL = 1;
+      const u = 0.79 + Math.sin(b / 4) * 0.07; // the left hand slides along the neck
+      hands([15 - 42 * u - 1, -17 - 61 * u], [14 + Math.sin(b * 2) * 2, -23 + Math.cos(b * 2)], 1, 1);
       p.footL = [-17, 0]; p.footR = [17, 0];
       break;
+    }
     case "puppeteer":
       p.lean = 4; p.bob = -Math.abs(Math.sin(b / 4)) * 2;
-      p.handR = [27, -84 + Math.sin(b / 2) * 4]; p.handL = [17, -87 - Math.sin(b / 2) * 4];
-      p.bendR = -1; p.bendL = -1;
+      hands([16, -86 - Math.sin(b / 2) * 4], [31, -86 + Math.sin(b / 2) * 4], -1, -1);
       break;
     case "actor": {
       const s = hold(b / 5);
-      p.lean = mix(-3, 5, s); p.bob = -Math.abs(Math.sin(b / 4)) * 2;
-      p.handR = mixV([25, -90], [9, -86], s);
-      p.handL = [-22, -68 + Math.sin(b / 4) * 8];
-      p.bendR = -1; p.bendL = 1;
+      p.lean = mix(-3, 4, s); p.bob = -Math.abs(Math.sin(b / 4)) * 2;
+      p.tilt = mix(0.12, -0.05, s);
+      const [, sr] = shoulders(p);
+      const h = headAt(p);
+      // the mask moves from beside the face to in front of it
+      p.armR = reach(sr, mixV([sr[0] + 21, sr[1] - 14], [h[0] - 1, h[1] + 7], s), 1, -1);
+      p.armL = [74 + Math.sin(b / 4) * 12, 118 + Math.sin(b / 4) * 16];
       break;
     }
     case "reader":
-      p.handR = [15, -62]; p.handL = [9, -61]; p.bendL = -1; p.bendR = -1;
       p.tilt = 0.2 + Math.sin(b / 6) * 0.08; p.bob = -Math.abs(Math.sin(b / 6));
+      hands([5, -57 + p.bob], [21, -57 + p.bob], -1, 1);
       break;
     case "walker":
-      p.handR = [9, -100]; p.handL = [-13 + Math.sin(b / 2) * 6, -52]; p.bendR = 1;
       p.bob = -Math.abs(Math.sin(b / 2)) * 2;
+      p.armR = [134, 214];
+      p.armL = [20 + Math.sin(b / 2) * 10, 8 + Math.sin(b / 2) * 10];
       break;
     case "lamp":
-      p.handR = [25, -66 + Math.sin(b / 5) * 3]; p.handL = [-13, -50]; p.bendR = -1;
       p.lean = 4; p.tilt = Math.sin(b / 6) * 0.25;
+      p.armR = [66 + Math.sin(b / 5) * 4, 98 + Math.sin(b / 5) * 5]; p.armL = [20, 6];
       break;
     case "doctor":
-      p.handR = [22, -62 + Math.sin(b / 4) * 3]; p.bendR = -1; p.handL = [-14, -47];
       p.lean = 3; p.tilt = 0.12; p.skirt = 10;
+      p.armR = [48, 108 + Math.sin(b / 4) * 9]; p.armL = [14, 6];
       break;
     case "patient":
-      p.sit = 24; p.handR = [16, -46]; p.handL = [-15, -28]; p.footR = [18, 0]; p.footL = [-13, 0];
+      p.sit = 24; p.armR = [40, 92 + Math.sin(b / 5) * 5]; p.armL = [38, -6]; p.footR = [18, 0]; p.footL = [-13, 0];
       p.tilt = -0.15 + Math.sin(b / 5) * 0.08;
       break;
-    case "sawyer":
-      p.lean = 7 + Math.sin(b / 2) * 7; p.handR = [25 + Math.sin(b / 2) * 7, -50]; p.handL = [17 + Math.sin(b / 2) * 7, -52];
-      p.bendR = -1; p.bendL = -1; p.footL = [-14, 0]; p.footR = [11, 0]; p.skirt = 10;
+    case "sawyer": {
+      const m = Math.sin(b / 2) * 6;
+      p.lean = 8 + m; p.skirt = 10;
+      hands([15 + m, -51], [25 + m, -50], -1, 1);
+      p.footL = [-14, 0]; p.footR = [11, 0];
       break;
+    }
     case "mother":
-      p.handR = [19, -47]; p.handL = [-19, -47]; p.tilt = Math.sin(b / 5) * 0.12; p.skirt = 16;
+      p.armR = [34, 18 + Math.sin(b / 5) * 4]; p.armL = [34, 18 - Math.sin(b / 5) * 4]; p.tilt = Math.sin(b / 5) * 0.12; p.skirt = 16;
       break;
   }
   return p;
 }
+
+const potWidth = (t: number) => 11 + Math.sin((t * TAU) / 4) * 1.6;
 
 export type FigureOptions = {
   x: number; y: number;
@@ -231,21 +298,25 @@ export function drawFigure(c: C, kind: Kind, t: number, o: FigureOptions) {
   const walk = o.walk ?? 0;
   const join = o.join ?? 0;
   const seated = (p.sit ?? 0) * (1 - Math.max(walk, join));
-  let { footL, footR, handL, handR } = p;
+  const ph = o.phase ?? 0;
+  let { footL, footR, armL, armR } = p;
   if (walk > 0) {
-    const [a, b] = walkFeet(o.phase ?? 0);
+    const [a, b] = walkFeet(ph);
     footL = mixV(footL, a, walk);
     footR = mixV(footR, b, walk);
-    p.bob = mix(p.bob, -Math.abs(Math.sin(o.phase ?? 0)) * 3, walk);
-    p.lean = mix(p.lean, 4, walk);
+    p.bob = mix(p.bob, -Math.abs(Math.sin(ph)) * 2.6, walk);
+    p.lean = mix(p.lean, 5, walk);
+    p.sway = mix(p.sway, 0, walk);
+    // free arms swing against the legs, with the forearm carried a little forward
+    const s = Math.cos(ph) * 27;
+    if (FREE[kind].includes("R")) armR = mixA(armR, [s + 4, s + 26], walk);
+    if (FREE[kind].includes("L")) armL = mixA(armL, [s + 4, s - 20], walk);
   }
   if (join > 0) {
-    handL = mixV(handL, [-29, -72 + Math.sin(t * TAU) * 3], join);
-    handR = mixV(handR, [29, -72 - Math.sin(t * TAU) * 3], join);
-    p.bendL = mix(p.bendL, 1, join);
-    p.bendR = mix(p.bendR, -1, join);
+    const w = Math.sin(t * TAU) * 7;
+    armL = mixA(armL, [92 + w, 74 + w], join);
+    armR = mixA(armR, [92 - w, 74 - w], join);
   }
-
   if (o.look) p.tilt += o.look * 0.34 * (o.flip ? -1 : 1);
   const col = o.color ?? "#f6ebdc";
   const gap = o.gap ?? "#a0543a";
@@ -276,11 +347,11 @@ export function drawFigure(c: C, kind: Kind, t: number, o: FigureOptions) {
 
   // legs
   if (seated > 4) {
-    limb(c, [p.sway - 7, hemY], footL, 17, 1);
-    limb(c, [p.sway + 7, hemY], footR, 17, -1);
+    leg(c, [p.sway - 7, hemY], footL, 17, 1);
+    leg(c, [p.sway + 7, hemY], footR, 17, -1);
   } else {
-    const a = limb(c, [p.sway - 5, hemY], footL, 15.2, walk > 0.5 ? -1 : 0.6);
-    const b = limb(c, [p.sway + 5, hemY], footR, 15.2, walk > 0.5 ? -1 : -0.6);
+    const a = leg(c, [p.sway - 5, hemY], footL, 15.2, walk > 0.5 ? -1 : 1);
+    const b = leg(c, [p.sway + 5, hemY], footR, 15.2, -1);
     const toe = walk > 0.5 ? 4.5 : 4;
     line(c, a, [a[0] + (walk > 0.5 ? toe : -toe), a[1]]);
     line(c, b, [b[0] + toe, b[1]]);
@@ -308,8 +379,10 @@ export function drawFigure(c: C, kind: Kind, t: number, o: FigureOptions) {
   headdress(c, kind, head, p.tilt);
 
   // arms
-  const eL = limb(c, shL, handL, 15.5, p.bendL);
-  const eR = limb(c, shR, handR, 15.5, p.bendR);
+  const [jL, eL] = armPoints(shL, armL, -1);
+  const [jR, eR] = armPoints(shR, armR, 1);
+  line(c, shL, jL, eL);
+  line(c, shR, jR, eR);
   if (join < 0.5) props(c, kind, t, eL, eR, p, gap, head);
   c.restore();
 }
@@ -373,11 +446,14 @@ function props(c: C, kind: Kind, t: number, l: V, r: V, p: Pose, gap: string, h:
     for (let i = 0; i < 8; i++) dot(c, x + Math.cos((i * TAU) / 8 + b / 16) * 6.6, y + Math.sin((i * TAU) / 8 + b / 16) * 6.6, 1.4);
     dot(c, x, y, 2);
     c.restore();
-    line(c, r, [r[0] - 6, r[1] + 9]);
-    line(c, l, [l[0] + 6, l[1] + 7]);
+    // sticks run from each hand to the skin
+    for (const [q, tx] of [[r, x + 5], [l, x - 5]] as [V, number][]) {
+      const d = Math.hypot(tx - q[0], y - 7 - q[1]) || 1;
+      line(c, q, [q[0] + ((tx - q[0]) / d) * 13, q[1] + ((y - 7 - q[1]) / d) * 13]);
+    }
   } else if (kind === "piper") {
     const m: V = [h[0] + 6, h[1] + 2];
-    const a = 0.32 + Math.sin(b / 4) * 0.16;
+    const a = PIPE(t);
     const e: V = [m[0] + Math.cos(a) * 26, m[1] + Math.sin(a) * 26];
     line(c, m, e);
     const n: V = [-Math.sin(a) * 5, Math.cos(a) * 5];
@@ -390,23 +466,23 @@ function props(c: C, kind: Kind, t: number, l: V, r: V, p: Pose, gap: string, h:
     poly(c, [p.lean - 12, -77 + p.bob], [p.lean - 21, -80 + p.bob], [p.lean - 13, -70 + p.bob]);
     poly(c, [p.lean + 12, -77 + p.bob], [p.lean + 21, -80 + p.bob], [p.lean + 13, -70 + p.bob]);
   } else if (kind === "potter") {
-    const w = 9 + Math.sin(b / 4) * 1.6;
+    const w = potWidth(t) / 1.13;
     c.beginPath(); // pot
-    c.moveTo(29 - 4, -36);
-    c.bezierCurveTo(29 - w * 1.5, -28, 29 - w, -14, 29 - 5, -13);
-    c.lineTo(29 + 5, -13);
-    c.bezierCurveTo(29 + w, -14, 29 + w * 1.5, -28, 29 + 4, -36);
+    c.moveTo(POT - 4, -36);
+    c.bezierCurveTo(POT - w * 1.5, -28, POT - w, -14, POT - 5, -13);
+    c.lineTo(POT + 5, -13);
+    c.bezierCurveTo(POT + w, -14, POT + w * 1.5, -28, POT + 4, -36);
     c.closePath();
     c.fill();
-    line(c, [23, -37], [35, -37]);
+    line(c, [POT - 6, -37], [POT + 6, -37]);
     c.beginPath(); // wheel
-    c.ellipse(29, -11, 18, 3.4, 0, 0, TAU);
+    c.ellipse(POT, -11, 18, 3.4, 0, 0, TAU);
     c.fill();
-    line(c, [29, -9], [29, 0]);
+    line(c, [POT, -9], [POT, 0]);
     c.save();
     c.strokeStyle = gap;
     c.lineWidth = 1.4;
-    line(c, [29 - w * 0.9, -24], [29 + w * 0.9, -24]);
+    line(c, [POT - w * 0.9, -24], [POT + w * 0.9, -24]);
     c.restore();
   } else if (kind === "sitar") {
     const g: V = [15, -17];
