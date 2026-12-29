@@ -21,3 +21,8 @@ They were trimmed, levelled and in places layered or lowered in pitch for this s
 | `children.mp3` | Heavy Cheering from Students in a School Auditorium | ElevatorFan2020 | https://freesound.org/s/852097/ |
 | `shanai.mp3` | Trail Blazing Shanai.mp3 | Streetpoptunez | https://freesound.org/s/653751/ |
 | `bells.mp3` | Single jingle bells shaking 045 - Weak - Smooth 10 | Wastefield | https://freesound.org/s/691327/ |
+| `raga.mp3` | Tambura_Eb_fat.aiff | Kaczinski | https://freesound.org/s/506312/ |
+| `raga.mp3` | bansuri set | PhonosUPF | https://freesound.org/s/490809/ |
+| `raga.mp3` | bansuri set 7 | PhonosUPF | https://freesound.org/s/490818/ |
+| `raga.mp3` | bansuri set 6 | PhonosUPF | https://freesound.org/s/490817/ |
+| `raga.mp3` | bansurtiu set 2 | PhonosUPF | https://freesound.org/s/490810/ |
