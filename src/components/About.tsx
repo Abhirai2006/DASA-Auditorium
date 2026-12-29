@@ -1,18 +1,17 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import Pop from "./Pop";
+import Rangoli from "./Rangoli";
 import Reveal from "./Reveal";
 import { site } from "@/lib/site";
 
 // Copy follows the content pack, in the client's own words where possible.
 export default function About() {
   return (
-    <section className="sec" aria-labelledby="about-title" id="about">
+    <section className="sec about__sec" aria-labelledby="about-title" id="about">
+      <Rangoli className="about__rangoli" />
       <div className="container about">
-        <Reveal>
-          <h2 className="about__lead" id="about-title">
-            A cultural institution for Dharwad, open to everyone.
-          </h2>
-        </Reveal>
+        <Pop className="about__lead" id="about-title" by="word" text="A cultural institution for Dharwad, open to everyone" />
         <Reveal className="about__text" delay={0.08}>
           <p>
             The {site.name} is a professionally managed auditorium, a cultural platform and a community-facing
