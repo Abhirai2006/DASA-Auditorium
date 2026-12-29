@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useGallery } from "@/lib/content";
-import SectionHead from "./SectionHead";
+import Pop from "./Pop";
 import { lockScroll } from "./SmoothScroll";
 
 export default function Gallery() {
@@ -61,10 +61,9 @@ export default function Gallery() {
   return (
     <section className="sec" id="gallery" aria-labelledby="gallery-title">
       <div className="container">
-        <SectionHead
-          id="gallery-title"
-          title="Performances and people"
-        />
+        <div className="head">
+          <Pop id="gallery-title" text="Performances and people" />
+        </div>
 
       </div>
       <ul className="film" tabIndex={0} aria-label="Photographs, scroll sideways for more">
