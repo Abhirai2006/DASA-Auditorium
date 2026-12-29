@@ -14,7 +14,9 @@ import {
   Users,
 } from "lucide-react";
 import Header from "@/components/Header";
+import Folk from "@/components/Folk";
 import Poster from "@/components/Poster";
+import { kindFor } from "@/lib/folk";
 import EnquiryForm from "@/components/EnquiryForm";
 import EventCard, { categoryName } from "@/components/EventCard";
 import Reveal from "@/components/Reveal";
@@ -65,6 +67,7 @@ export default function EventView() {
       <Header onHome={false} />
       <main id="main">
         <section className="event-hero">
+          <Folk className="event-hero__folk" kinds={[kindFor[event.category] ?? "dancer"]} gap="#1d1e1f" size={0.92} />
           <div className="container">
             <Link className="back-link" href="/whats-on/">
               <ArrowLeft size={16} aria-hidden="true" /> All events
