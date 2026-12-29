@@ -52,7 +52,11 @@ export default function EventView() {
     { Icon: Clock, label: "Time", value: formatTimeRange(event) },
     { Icon: MapPin, label: "Venue", value: event.space },
     { Icon: Tag, label: "Programme", value: categoryName(event.category) },
-    event.organiser && { Icon: Users, label: "Presented by", value: event.organiser },
+    event.organiser && {
+      Icon: Users,
+      label: event.presentedBy === "hirer" ? "Organised by" : "Presented by",
+      value: event.organiser,
+    },
     event.accessibilityNotes && { Icon: Accessibility, label: "Access & audience", value: event.accessibilityNotes },
   ].filter(Boolean) as { Icon: typeof Clock; label: string; value: string }[];
 
@@ -71,6 +75,7 @@ export default function EventView() {
                   <div className="event-hero__meta">
                     <span className="chip">{categoryName(event.category)}</span>
                     <span className="chip">{formatDateRange(event)}</span>
+                    <span className="chip">{event.presentedBy === "hirer" ? "Hosted at DASA" : "DASA Presents"}</span>
                     {event.sample && <span className="badge-sample">Sample event</span>}
                   </div>
                 </Reveal>
@@ -122,6 +127,12 @@ export default function EventView() {
                       </li>
                     ))}
                   </ul>
+                  {event.presentedBy === "hirer" && (
+                    <p className="hirer-note">
+                      This event is organised by {event.organiser ?? "an independent hirer"}, who is responsible for it,
+                      including tickets, entry and music licences. Please contact the organiser about these.
+                    </p>
+                  )}
                 </Reveal>
                 <Reveal delay={0.1}>
                   <div className="prose">
