@@ -13,8 +13,8 @@ import { clamp, from, lerp, outExpo, seg, sheet, useFrame, wash } from "@/lib/us
  * DASA's artwork is glowing on the screen.
  */
 const TITLE = ["Dr. Annajirao Sirur", "Auditorium"];
-const WIDE: Kind[] = ["child", "kolata", "dancer", "drummer", "piper", "yaksha", "dancer", "sitar", "actor", "kolata", "drummer", "walker"];
-const NARROW: Kind[] = ["kolata", "piper", "dancer", "drummer", "yaksha", "dancer", "sitar", "kolata", "walker"];
+const WIDE: Kind[] = ["child", "kolata", "drummer", "dancer", "yaksha", "sitar", "piper", "actor"];
+const NARROW: Kind[] = ["kolata", "piper", "drummer", "yaksha", "dancer", "sitar", "walker"];
 const TAU = Math.PI * 2;
 const PAINT = "#f7ecdd";
 // Puts a 1200 x 520 canvas onto the screen above the stage in the 1280 x 721 visual.
@@ -159,13 +159,13 @@ export default function Wall() {
 
       // ---- where everything stands
       const ground = h - (wide ? 58 : 44);
-      const S = wide ? clamp(h * 0.27, 130, 260) : clamp(h * 0.19, 110, 170);
+      const S = wide ? clamp(h * 0.185, 110, 190) : clamp(h * 0.15, 96, 140);
       const cx = w / 2;
       const cy = h * (wide ? 0.545 : 0.5);
       const e = Math.pow(clamp((p - 0.45) / 0.27), 2.2);
       const r0 = wide ? h * 0.215 : w * 0.21;
       const R = r0 + e * Math.hypot(w, h) * 0.72;
-      const rs = Math.min(S, ((TAU * r0) / n) * (wide ? 1.62 : 1.9)) * (1 + e * 2.4);
+      const rs = Math.min(h * (wide ? 0.25 : 0.19), ((TAU * r0) / n) * (wide ? 1.62 : 1.9)) * (1 + e * 2.4);
       if (p < 0.1) turnBy.current = 0;
       else turnBy.current += dt * 0.3 * seg(p, 0.2, 0.36);
       const spin = turnBy.current + seg(p, 0.24, 0.7) * 1.5;
@@ -173,9 +173,9 @@ export default function Wall() {
       // ---- the sun, which becomes the doorway
       const g = seg(p, 0.08, 0.32);
       const open = seg(p, 0.34, 0.46);
-      const sunR = lerp(wide ? h * 0.085 : w * 0.09, r0 * 0.98, g) * outExpo(clamp((age - 0.5) / 1.2));
-      const sunX = lerp(wide ? w * 0.875 : w * 0.82, cx, g);
-      const sunY = lerp(wide ? h * 0.47 : h * 0.5, cy, g);
+      const sunR = lerp(wide ? h * 0.07 : w * 0.085, r0 * 0.98, g) * outExpo(clamp((age - 0.5) / 1.2));
+      const sunX = lerp(wide ? w * 0.86 : w * 0.82, cx, g);
+      const sunY = lerp(wide ? h * 0.3 : h * 0.54, cy, g);
       if (open < 1 && sunR > 1) {
         c.globalAlpha = 1 - open;
         drawSun(c, sunX, sunY, sunR, t, PAINT);
@@ -183,7 +183,7 @@ export default function Wall() {
       }
 
       // ---- the figures
-      const span = wide ? w * 0.93 : w * 1.62;
+      const span = wide ? w * 0.94 : w * 1.36;
       const x0 = (w - span) / 2;
       if (!covered) kinds.forEach((k, i) => {
         const a = (cast.current[i] ??= { t: i * 0.41, y: 0, v: 0, near: 0, sx: 0, sy: 0 });
@@ -220,7 +220,7 @@ export default function Wall() {
         drawFigure(c, k, still ? 0.4 + i * 0.3 : a.t, {
           x, y, size: s, rot: turn * gi, color: PAINT, hop: a.y,
           look: a.near > 0.02 ? clamp((mouse.current.x - a.sx) / (s * 0.8), -1, 1) * a.near : 0,
-          flip: wide ? i === 3 || i === 8 : i === 3,
+          flip: i === 3,
           walk: moving, phase: p * 90 + i, join: seg(gi, 0.75, 1),
         });
         c.restore();
@@ -303,10 +303,6 @@ export default function Wall() {
         const r = cv.current?.getBoundingClientRect();
         if (!r) return;
         mouse.current = { x: e.clientX - r.left, y: e.clientY - r.top };
-        const { x, y } = mouse.current;
-        const near = cast.current.some((a) => Math.hypot(a.sx - x, a.sy - y) < r.height * 0.1);
-        if (near) e.currentTarget.dataset.cue = "Tap";
-        else delete e.currentTarget.dataset.cue;
       }}
       onPointerLeave={() => (mouse.current = { x: -999, y: -999 })}
       onPointerDown={hit}
