@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { drawFigure, drawSun, type Kind } from "@/lib/folk";
-import { play, warm } from "@/lib/sound";
 import { visit } from "@/lib/route";
 import { clamp, from, lerp, outExpo, seg, sheet, useFrame, wash } from "@/lib/useFrame";
 
@@ -288,7 +287,6 @@ export default function Wall() {
       const v = 160 + Math.random() * 230;
       petals.current.push({ x: hitOne.sx, y: hitOne.sy - 30, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: Math.random() * 6, s: 5 + Math.random() * 6, life: 1 });
     }
-    play(kinds[best]);
   };
 
   let li = 0;
@@ -298,7 +296,6 @@ export default function Wall() {
       className={`wall ${ready ? "is-ready" : ""}`}
       id="top"
       aria-labelledby="wall-title"
-      onPointerEnter={() => warm(WIDE)}
       onPointerMove={(e) => {
         const r = cv.current?.getBoundingClientRect();
         if (!r) return;
