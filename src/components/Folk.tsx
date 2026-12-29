@@ -2,7 +2,7 @@
 
 import { useRef } from "react";
 import { drawFigure, type Kind } from "@/lib/folk";
-import { play } from "@/lib/drum";
+import { play, warm } from "@/lib/sound";
 import { sheet, useFrame } from "@/lib/useFrame";
 
 /** One painted figure, or a row of them, dancing. Tap one and it jumps and plays. */
@@ -30,6 +30,7 @@ export default function Folk({
     <div ref={box} className={`folk ${className}`} aria-hidden="true">
       <canvas
         ref={cv}
+        onPointerEnter={() => warm(kinds)}
         onPointerDown={(e) => {
           const r = e.currentTarget.getBoundingClientRect();
           const i = Math.min(kinds.length - 1, Math.floor(((e.clientX - r.left) / r.width) * kinds.length));
