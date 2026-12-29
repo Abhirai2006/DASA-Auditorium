@@ -45,7 +45,7 @@ h1, h2, h3, .prog__title, .display, .footer__cta { font-stretch: 78%; font-weigh
 .is-quiet .wall__leaves { animation-play-state: paused; }
 @keyframes leaves { from { transform: rotate(-.9deg) translate(0, 0); } to { transform: rotate(1.1deg) translate(-14px, 9px); } }
 .wall__dusk { background: radial-gradient(circle at 50% 50%, rgba(30, 12, 5, 0) 14%, rgba(30, 12, 5, .92) 78%); opacity: 0; }
-.wall__title { position: absolute; left: 0; right: 0; top: clamp(92px, 13svh, 140px); padding: 0 var(--gutter); font-size: min(16.6vw, 24svh); line-height: .8; letter-spacing: -.02em !important; text-transform: none; max-width: var(--container-wide, none); }
+.wall__title { position: absolute; left: 0; right: 0; top: clamp(120px, 19svh, 200px); padding: 0 var(--gutter); font-size: min(9.6vw, 15.5svh); line-height: .84; letter-spacing: -.02em !important; text-transform: none; max-width: var(--container-wide, none); }
 .wall__row { display: block; white-space: nowrap; }
 .wall__word { display: inline-block; margin-right: .2em; }
 .wall__word:last-child { margin-right: 0; }
@@ -53,8 +53,8 @@ h1, h2, h3, .prog__title, .display, .footer__cta { font-stretch: 78%; font-weigh
 .wall:not(.is-ready) [data-l] { visibility: hidden; }
 .wall__band { position: absolute; left: 0; right: 0; bottom: 14px; height: 40px; background: url("/wall/band.svg") repeat-x 0 0 / 48px 40px; }
 .wall__side, .hall__words { padding-inline: var(--gutter); }
-.wall__side { position: absolute; left: 0; right: 0; top: calc(clamp(92px, 13svh, 140px) + min(26.6vw, 38.4svh) + clamp(20px, 3.4svh, 38px)); display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; opacity: 0; }
-.wall__side p { max-width: 25ch; font-size: clamp(20px, 1.7vw, 26px); font-weight: 500; line-height: 1.2; text-shadow: 0 1px 14px rgba(50, 16, 6, .55); }
+.wall__side { position: absolute; left: 0; right: 0; top: calc(clamp(120px, 19svh, 200px) + min(16.1vw, 26svh) + clamp(20px, 3.6svh, 36px)); display: flex; flex-wrap: wrap; align-items: center; gap: 18px 32px; opacity: 0; }
+.wall__side p { max-width: 25ch; font-size: clamp(19px, 1.45vw, 24px); font-weight: 500; line-height: 1.2; text-shadow: 0 1px 14px rgba(50, 16, 6, .55); }
 .wall__wait { position: absolute; inset: 0 0 auto; height: 100svh; display: grid; place-items: center; background: #2b1409; pointer-events: none; animation: wait-out .01s linear 3s forwards; transition: clip-path .85s cubic-bezier(.76, 0, .18, 1); clip-path: inset(0 0 0 0); z-index: 3; }
 .wall__wait canvas { width: 460px; max-width: 100%; height: 150px; }
 .wall.is-ready .wall__wait { clip-path: inset(0 0 100% 0); }
@@ -194,9 +194,9 @@ h1, h2, h3, .prog__title, .display, .footer__cta { font-stretch: 78%; font-weigh
 @media (max-width: 799px) {
   :root { --brick-size: 1008px 483px; }
   .wall { height: 520svh; }
-  .wall__title { top: 98px; font-size: min(17vw, 12svh); line-height: .84; }
+  .wall__title { top: 15svh; font-size: min(15vw, 10.5svh); line-height: .86; }
   .wall__row { white-space: normal; }
-  .wall__side { top: calc(98px + min(42.8vw, 30.3svh) + 22px); gap: 16px; }
+  .wall__side { top: calc(15svh + min(25.8vw, 18.1svh) + 18px); gap: 16px; }
   .wall__side p { font-size: 20px; }
   .wall__band { height: 32px; background-size: 38.400px 32px; bottom: 8px; }
   .hall__words h2 { font-size: 24vw; }
