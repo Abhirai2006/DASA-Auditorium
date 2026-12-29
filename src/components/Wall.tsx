@@ -2,25 +2,62 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { drawFigure, drawSun, drawTree, type Kind } from "@/lib/folk";
-import { play } from "@/lib/drum";
+import { drawFigure, drawSun, type Kind } from "@/lib/folk";
+import { play, warm } from "@/lib/sound";
 import { visit } from "@/lib/route";
 import { clamp, from, lerp, outExpo, seg, sheet, useFrame, wash } from "@/lib/useFrame";
 
 /**
  * The opening. DASA's painted brick wall: the figures dance, then walk into a
- * ring around the sun as you scroll. The sun opens into the auditorium, and the
- * same figures are now performing on its screen.
+ * ring around the sun as you scroll. The sun opens into the auditorium, where
+ * DASA's artwork is glowing on the screen.
  */
 const TITLE = ["Dr. Annajirao Sirur", "Auditorium"];
 const WIDE: Kind[] = ["child", "kolata", "dancer", "drummer", "piper", "yaksha", "dancer", "sitar", "actor", "kolata", "drummer", "walker"];
 const NARROW: Kind[] = ["kolata", "piper", "dancer", "drummer", "yaksha", "dancer", "sitar", "kolata", "walker"];
 const TAU = Math.PI * 2;
 const PAINT = "#f7ecdd";
-// Puts a 600 x 260 canvas onto the screen above the stage in the 1280 x 721 visual.
-const SCREEN = "matrix3d(0.102394,-0.153403,0,-0.000386741,-0.00287257,0.472936,0,-0.00000389924,0,0,1,0,736.7,307.3,0,1)";
+// Puts a 1200 x 520 canvas onto the screen above the stage in the 1280 x 721 visual.
+const SCREEN = "matrix3d(0.051197, -0.0767015, 0, -0.0001933705, -0.001436285, 0.236468, 0, -1.94962e-06, 0, 0, 1, 0, 736.7, 307.3, 0, 1)";
 
 type Actor = { t: number; y: number; v: number; near: number; sx: number; sy: number };
+
+/** The artwork on the auditorium screen: the moon breathes, gold dust rises, light runs along the ribbons. */
+function show(c: CanvasRenderingContext2D, img: HTMLImageElement | null, t: number) {
+  const W = 1200;
+  const H = 520;
+  c.globalCompositeOperation = "source-over";
+  c.fillStyle = "#26142f";
+  c.fillRect(0, 0, W, H);
+  if (!img) return;
+  const k = 1.045 + Math.sin(t * 0.22) * 0.02;
+  c.drawImage(img, (W - W * k) / 2 + Math.sin(t * 0.17) * 9, (H - H * k) / 2, W * k, H * k);
+  c.globalCompositeOperation = "lighter";
+  const glow = c.createRadialGradient(602, 206, 20, 602, 206, 300);
+  const b = 0.17 + 0.09 * Math.sin(t * 0.9);
+  glow.addColorStop(0, `rgba(255, 196, 110, ${b})`);
+  glow.addColorStop(0.5, `rgba(214, 120, 90, ${b * 0.42})`);
+  glow.addColorStop(1, "rgba(120, 50, 120, 0)");
+  c.fillStyle = glow;
+  c.fillRect(0, 0, W, H);
+  const x = ((t * 0.11) % 1.7) * W - W * 0.35;
+  const sweep = c.createLinearGradient(x - 190, 0, x + 190, 90);
+  sweep.addColorStop(0, "rgba(255, 200, 120, 0)");
+  sweep.addColorStop(0.5, "rgba(255, 210, 140, 0.15)");
+  sweep.addColorStop(1, "rgba(255, 200, 120, 0)");
+  c.fillStyle = sweep;
+  c.fillRect(0, 0, W, H);
+  c.fillStyle = "#ffd694";
+  for (let i = 0; i < 42; i++) {
+    const life = (t * (0.05 + (i % 5) * 0.012) + i * 0.137) % 1;
+    c.globalAlpha = Math.sin(life * Math.PI) * (0.3 + 0.4 * Math.abs(Math.sin(t * 1.6 + i)));
+    c.beginPath();
+    c.arc(((i * 97.3) % W) + Math.sin(t * 0.5 + i) * 22, H - life * H * 1.05, 1.5 + (i % 3) * 1.1, 0, TAU);
+    c.fill();
+  }
+  c.globalAlpha = 1;
+  c.globalCompositeOperation = "source-over";
+}
 
 export default function Wall() {
   const sec = useRef<HTMLElement>(null);
@@ -42,6 +79,9 @@ export default function Wall() {
   // Hold the opening until the type and the wall are in, but never for long.
   useEffect(() => {
     let live = true;
+    const pic = new Image();
+    pic.src = "/building/screen.webp";
+    pic.onload = () => (art.current = pic);
     if (visit.moved) {
       // arriving from another page: the curtain has already set the scene
       const q = window.setTimeout(() => setReady(true), 0);
@@ -64,6 +104,7 @@ export default function Wall() {
   const look = useRef({ x: 0, y: 0 });
   const lamp = useRef<HTMLDivElement>(null);
   const leaves = useRef<HTMLDivElement>(null);
+  const art = useRef<HTMLImageElement | null>(null);
   const petals = useRef<{ x: number; y: number; vx: number; vy: number; a: number; s: number; life: number }[]>([]);
 
   useFrame(
@@ -141,20 +182,13 @@ export default function Wall() {
         c.globalAlpha = 1;
       }
 
-      // ---- the tree stays behind on the wall
-      if (wide && g < 1) {
-        c.globalAlpha = 1 - g;
-        drawTree(c, w * 0.735, ground, S * 1.55, t, outExpo(clamp((age - 0.6) / 1.6)), PAINT);
-        c.globalAlpha = 1;
-      }
-
       // ---- the figures
       const span = wide ? w * 0.93 : w * 1.62;
       const x0 = (w - span) / 2;
       if (!covered) kinds.forEach((k, i) => {
         const a = (cast.current[i] ??= { t: i * 0.41, y: 0, v: 0, near: 0, sx: 0, sy: 0 });
         const f = (i + 0.5) / n;
-        const wx = wide ? x0 + span * (f < 0.68 ? f * 0.985 : f * 0.985 + 0.03) : x0 + span * f;
+        const wx = x0 + span * f;
         const gi = seg(p, 0.08 + (i / n) * 0.09, 0.24 + (i / n) * 0.09);
         // match each figure to the ring place nearest its side of the wall
         const th = -Math.PI / 2 + ((i + 0.5) / n - 0.5) * TAU + spin;
@@ -226,12 +260,7 @@ export default function Wall() {
           words.current.classList.toggle("is-in", on);
         }
         if (screen.current && hole > 0) {
-          const sc = screen.current.getContext("2d")!;
-          sc.clearRect(0, 0, 600, 260);
-          drawSun(sc, 300, 74, 44, t, PAINT);
-          (["kolata", "drummer", "yaksha", "dancer", "sitar"] as Kind[]).forEach((k2, i) =>
-            drawFigure(sc, k2, t * 0.6 + i * 0.3, { x: 76 + i * 112, y: 246, size: i === 2 ? 128 : 140, color: PAINT, gap: "#a65a3e" })
-          );
+          show(screen.current.getContext("2d")!, art.current, t);
         }
       }
     },
@@ -269,6 +298,7 @@ export default function Wall() {
       className={`wall ${ready ? "is-ready" : ""}`}
       id="top"
       aria-labelledby="wall-title"
+      onPointerEnter={() => warm(WIDE)}
       onPointerMove={(e) => {
         const r = cv.current?.getBoundingClientRect();
         if (!r) return;
@@ -322,7 +352,7 @@ export default function Wall() {
           <div ref={box} className="hall__box">
             {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
             <img src="/building/hall.webp" alt="" width={1280} height={721} />
-            <canvas ref={screen} width={600} height={260} style={{ transform: SCREEN }} aria-hidden="true" />
+            <canvas ref={screen} width={1200} height={520} style={{ transform: SCREEN }} aria-hidden="true" />
           </div>
           <div className="hall__shade" aria-hidden="true" />
           <div ref={words} className="hall__words">
