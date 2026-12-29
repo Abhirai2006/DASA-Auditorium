@@ -24,9 +24,9 @@ export default function Header({ onHome = true }: { onHome?: boolean }) {
       const header = document.querySelector<HTMLElement>(".header");
       const under = document
         .elementsFromPoint(window.innerWidth / 2, 44)
-        .find((el) => !header?.contains(el) && !el.closest(".mobile-menu"));
+        .find((el) => !header?.contains(el) && !el.closest(".mobile-menu, .curtain"));
       const dark = under?.closest(
-        ".wall, .arts, .walk, .lost, .sec--dark, .footer, .event-hero"
+        ".wall, .show__view, .arts, .walk, .lost, .sec--dark, .footer, .event-hero"
       );
       setSolid(!dark);
     };
