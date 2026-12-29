@@ -337,3 +337,28 @@ a:hover > .brand .brand__mark path:last-child { transform: scaleY(.24); }
 .prog__none .folk { height: clamp(150px, 23vw, 340px); margin-top: 40px; }
 .footer.edge--brick { padding-bottom: 0; }
 .footer__clip { padding-bottom: 32px; }
+
+/* ---------- Background music button ---------- */
+.music { display: inline-flex; align-items: center; justify-content: flex-end; gap: 10px; height: 44px; padding: 0 6px; border-radius: 8px; color: inherit; font-size: 15px; white-space: nowrap; }
+.music__word { min-width: 4.2em; text-align: left; }
+.music__bars { display: flex; align-items: center; gap: 3px; height: 20px; }
+.music__bars i { width: 3px; height: 20px; border-radius: 3px; background: currentColor; transform: scaleY(.2); transition: transform .4s var(--ease-out); }
+.music { position: relative; }
+.music__note { flex: none; width: 21px; transition: opacity .25s, rotate .5s cubic-bezier(.2, 1.6, .4, 1); }
+.music:hover .music__note { rotate: -12deg; }
+.music .music__bars { display: none; }
+.music:not(.is-off) .music__note { display: none; }
+.music:not(.is-off) .music__bars { display: flex; }
+.music.is-loading .music__bars { animation: music-wait 1s ease-in-out infinite alternate; }
+.music.is-on .music__bars i { animation: music-bar 1.5s ease-in-out infinite alternate; }
+.music.is-on .music__bars i:nth-child(1) { animation-duration: 1.7s; }
+.music.is-on .music__bars i:nth-child(2) { animation-duration: 1.15s; animation-delay: -.5s; }
+.music.is-on .music__bars i:nth-child(3) { animation-duration: 1.4s; animation-delay: -.9s; }
+.music.is-on .music__bars i:nth-child(4) { animation-duration: 1.9s; animation-delay: -.3s; }
+@keyframes music-bar { from { transform: scaleY(.22); } to { transform: scaleY(1); } }
+@keyframes music-wait { from { opacity: .35; } to { opacity: 1; } }
+.header--menu-open .music { visibility: hidden; }
+@media (min-width: 1100px) { .nav { margin-inline: auto; } .music { margin-right: 14px; } }
+@media (max-width: 1099px) { .music { margin-left: auto; margin-right: 8px; min-width: 44px; justify-content: center; } .music__word { display: none; } }
+@media (prefers-reduced-motion: reduce) { .music.is-on .music__bars i:nth-child(odd) { transform: scaleY(.55); } .music.is-on .music__bars i:nth-child(even) { transform: scaleY(1); } }
+@media (max-width: 480px) { .header .header__inner { gap: 8px; padding: 0 16px; } .music { margin-right: 2px; } }
