@@ -101,8 +101,8 @@ A lost figure carries a lamp and follows the pointer
 
 | Public site | Admin panel |
 | :--- | :--- |
-| Programme with filters, list and calendar views | Email and password sign-in through Supabase Auth |
-| Main enquiry form, plus one on every event page | Create, edit, hide and delete events, with posters |
+| Programme with filters, list and calendar views | Sign-in through Supabase Auth, and a Today page with the next event and new enquiries |
+| Main enquiry form, plus one on every event page | Create, edit, hide and delete events, with a live preview |
 | Painted figures that dance and respond to touch | Separate DASA's own events from hirers' events |
 | Optional background music, off by default | Manage gallery and art form photographs |
 | Animated transitions between sections and pages | Edit address, contacts, social links and an announcement |
@@ -310,6 +310,7 @@ Databases created from an earlier version may also need [`supabase/grants.sql`](
 │   │   ├── Touch.tsx     Parallax and pointer reactions
 │   │   └── admin/        The admin panel
 │   └── lib/
+│       ├── arts.ts       The six art forms and their colours
 │       ├── folk.ts       The jointed figures, drawn in code
 │       ├── music.ts      Optional background music
 │       ├── content.ts    Reads content from Supabase, with samples as a fallback
