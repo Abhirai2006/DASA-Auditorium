@@ -1,5 +1,6 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import Folk from "./Folk";
@@ -7,6 +8,7 @@ import Pop from "./Pop";
 import Reveal from "./Reveal";
 import { nav, site } from "@/lib/site";
 import { useSettings } from "@/lib/content";
+import { clamp, useFrame } from "@/lib/useFrame";
 
 // Simple outline brand icons (the icon library no longer ships brand logos).
 type IconProps = { size?: number; "aria-hidden"?: boolean | "true" };
@@ -65,7 +67,7 @@ export function Visit() {
   ].filter(Boolean) as { label: string; node: React.ReactNode }[];
 
   return (
-    <section className="sec" id="visit" aria-labelledby="visit-title">
+    <section className="sec edgeless" id="visit" aria-labelledby="visit-title">
       <div className="container visit2">
         <Pop id="visit-title" text="Visit us in Dharwad" />
         <Reveal className="visit2__side" delay={0.08}>
@@ -96,6 +98,15 @@ export function Visit() {
 }
 
 export function Footer({ onHome = true }: { onHome?: boolean }) {
+  // The wall is uncovered from behind the page: its contents rise more slowly than the scroll.
+  const lift = useRef<HTMLDivElement>(null);
+  useFrame(lift, ({ vh, still }) => {
+    const clip = lift.current?.parentElement;
+    if (!clip || !lift.current) return;
+    const r = clip.getBoundingClientRect();
+    const k = still ? 1 : clamp((vh - r.top) / r.height);
+    lift.current.style.transform = `translate3d(0,${(1 - k) * -26}%,0)`;
+  });
   const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
   const st = useSettings();
   const socials = [
@@ -104,7 +115,9 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
     { label: "YouTube", url: st.youtube, Icon: Youtube },
   ].filter((s) => s.url);
   return (
-    <footer className="footer brick">
+    <footer className="footer brick edge edge--brick">
+      <div className="footer__clip">
+      <div ref={lift}>
       <div className="footer__top">
         <Folk className="footer__folk" kinds={["kolata", "drummer", "dancer", "yaksha", "piper", "child"]} size={0.8} />
         <div className="footer__giant painted" aria-hidden="true">
@@ -153,6 +166,8 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
             </li>
           </ul>
         </div>
+      </div>
+      </div>
       </div>
     </footer>
   );
