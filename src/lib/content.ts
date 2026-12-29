@@ -28,6 +28,7 @@ type DbEvent = {
   poster_url: string | null;
   registration_url: string | null;
   organiser: string | null;
+  presented_by?: "dasa" | "hirer" | null;
   accessibility_notes: string | null;
 };
 
@@ -47,6 +48,7 @@ export function fromDbEvent(e: DbEvent): EventItem {
     poster: e.poster_url ?? undefined,
     registrationUrl: e.registration_url ?? undefined,
     organiser: e.organiser ?? undefined,
+    presentedBy: e.presented_by === "hirer" ? "hirer" : "dasa",
     accessibilityNotes: e.accessibility_notes ?? undefined,
   };
 }
