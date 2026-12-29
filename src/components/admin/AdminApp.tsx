@@ -86,7 +86,7 @@ export default function AdminApp() {
           <LogOut size={15} aria-hidden="true" /> Sign out
         </button>
       </header>
-      <main className="admin-main">
+      <main id="main" className="admin-main">
         {tab === "events" && <EventsAdmin />}
         {tab === "hero" && <PhotosAdmin table="hero_slides" folder="hero" textField="label" textLabel="Label (e.g. Dance)" />}
         {tab === "gallery" && <PhotosAdmin table="gallery" folder="gallery" textField="caption" textLabel="Caption" />}
@@ -113,7 +113,7 @@ function Login() {
     if (error) setError("Email or password is incorrect.");
   };
   return (
-    <div className="admin-shell admin-center">
+    <main id="main" className="admin-shell admin-center">
       <form className="admin-card" onSubmit={submit}>
         <h1>DASA admin</h1>
         <p>Sign in to manage events, photos and enquiries.</p>
@@ -134,7 +134,7 @@ function Login() {
           {busy ? "Signing in…" : "Sign in"}
         </button>
       </form>
-    </div>
+    </main>
   );
 }
 
