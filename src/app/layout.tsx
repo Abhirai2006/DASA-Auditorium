@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./sleek.css";
 import "./wall.css";
+import Curtain from "@/components/Curtain";
+import Touch from "@/components/Touch";
 import SmoothScroll from "@/components/SmoothScroll";
 import { pageMeta, SITE_URL } from "@/lib/meta";
 
@@ -28,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
         <noscript>
-          <style>{".pop__l{opacity:1!important;transform:none!important}.wall__wait{display:none}.wall [data-l]{visibility:visible!important}.wall__side{opacity:1!important}"}</style>
+          <style>{".pop__l{opacity:1!important;transform:none!important}.wall__wait{display:none}.wall [data-l]{visibility:visible!important}.wall__side{opacity:1!important}.film li button{clip-path:none!important}"}</style>
         </noscript>
       </head>
       <body>
@@ -37,6 +39,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SmoothScroll />
         {children}
+        <Curtain />
+        <Touch />
       </body>
     </html>
   );
