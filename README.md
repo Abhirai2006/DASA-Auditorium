@@ -42,7 +42,7 @@ opens into the auditorium. They then lead visitors through the rest of the site.
 
 <h3 align="center">Art forms</h3>
 
-<p align="center">Each art form has its own colour, painted figure and photograph. Tapping a figure plays a recording that belongs to that art.</p>
+<p align="center">Each art form has its own colour, painted figure and photograph. Tapping a figure makes it jump.</p>
 
 <div align="center">
 
@@ -103,7 +103,7 @@ A lost figure carries a lamp and follows the pointer
 | :--- | :--- |
 | Programme with filters, list and calendar views | Email and password sign-in through Supabase Auth |
 | Main enquiry form, plus one on every event page | Create, edit, hide and delete events, with posters |
-| Real recordings for each art form | Separate DASA's own events from hirers' events |
+| Painted figures that dance and respond to touch | Separate DASA's own events from hirers' events |
 | Optional background music, off by default | Manage gallery and art form photographs |
 | Animated transitions between sections and pages | Edit address, contacts, social links and an announcement |
 | Privacy, terms and accessibility pages | Read enquiries and mark them as replied or archived |
@@ -202,7 +202,7 @@ sequenceDiagram
 | Brushed edges | Clip paths built from summed sine waves, used for the doorway, the art forms and page transitions | [`useFrame.ts`](src/lib/useFrame.ts), [`Curtain.tsx`](src/components/Curtain.tsx) |
 | Auditorium screen | A canvas mapped onto the screen in the picture with a `matrix3d` transform | [`Wall.tsx`](src/components/Wall.tsx) |
 | Page transitions | Internal links are intercepted, the wall covers the screen, and the router moves on behind it | [`Curtain.tsx`](src/components/Curtain.tsx) |
-| Sound | Web Audio plays one recording at a time and lowers the background music while it does | [`sound.ts`](src/lib/sound.ts), [`music.ts`](src/lib/music.ts) |
+| Background music | Off by default and downloaded only when switched on. Web Audio loops it without a gap and fades it out in other tabs | [`music.ts`](src/lib/music.ts) |
 | Live content | Client hooks read from Supabase once per visit, and fall back to sample content | [`content.ts`](src/lib/content.ts) |
 
 </div>
@@ -217,7 +217,7 @@ sequenceDiagram
 | [TypeScript 5](https://www.typescriptlang.org) | Type checking |
 | [Supabase](https://supabase.com) | Database, sign-in and photograph storage |
 | [Motion](https://motion.dev) (`framer-motion`) and [Lenis](https://lenis.dev) | Interface animation and smooth scrolling |
-| Canvas 2D and Web Audio | The painted figures and the sound |
+| Canvas 2D and Web Audio | The painted figures and the background music |
 | [Lucide](https://lucide.dev) | Interface icons |
 | [Cloudflare Workers](https://workers.cloudflare.com) | Hosting |
 
@@ -297,7 +297,7 @@ Databases created from an earlier version may also need [`supabase/grants.sql`](
 ├── public/
 │   ├── building/         Design visualisations of the building
 │   ├── photos/           Representative photographs
-│   ├── sounds/           Recordings, with sources in CREDITS.md
+│   ├── sounds/           Background music, with sources in CREDITS.md
 │   └── wall/             Brick, paint and plaster textures
 ├── src/
 │   ├── app/              Pages: home, whats-on, event, trust, admin and policies
@@ -311,7 +311,6 @@ Databases created from an earlier version may also need [`supabase/grants.sql`](
 │   │   └── admin/        The admin panel
 │   └── lib/
 │       ├── folk.ts       The jointed figures, drawn in code
-│       ├── sound.ts      Recordings played when a figure is tapped
 │       ├── music.ts      Optional background music
 │       ├── content.ts    Reads content from Supabase, with samples as a fallback
 │       └── site.ts       Fixed text: spaces, programmes and legacy
@@ -323,7 +322,7 @@ Databases created from an earlier version may also need [`supabase/grants.sql`](
 - The site aims to meet WCAG 2.2 at level AA. It has been checked with axe-core during development, but has not had a formal audit.
 - It can be used with a keyboard alone, and shows clearly where the focus is.
 - Visitors who ask their device for less motion get a still version of every animated section.
-- No sound plays until a visitor asks for it, and the music choice is not stored.
+- No music plays until a visitor asks for it, and the choice is not stored.
 - The public pages set no advertising or tracking cookies, and there are no visitor analytics.
 
 <h2 align="center">Credits</h2>
@@ -340,7 +339,7 @@ Databases created from an earlier version may also need [`supabase/grants.sql`](
 | :--- | :--- |
 | Building visualisations | Ar. Santhosh K S, [Earth & Ethos](https://earthandethosarchitects.com/). The auditorium view was relit, and its screen shows artwork supplied for this project |
 | Photographs | Photographers on [Unsplash](https://unsplash.com/license), listed in [`src/lib/photos.ts`](src/lib/photos.ts) |
-| Sound recordings | CC0 recordings from [Freesound](https://freesound.org), listed in [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md) |
+| Background music | CC0 recordings from [Freesound](https://freesound.org), listed in [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md) |
 | Typeface | [Anek Latin](https://github.com/EkType/Anek) by Ek Type, SIL Open Font License |
 
 <br>
