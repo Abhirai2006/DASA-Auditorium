@@ -1,11 +1,8 @@
 "use client";
 
-import { Mail, MapPin, MessageCircle, Phone, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { ArchMark } from "./BrandMark";
-import EnquiryForm from "./EnquiryForm";
+import { ArrowUpRight } from "lucide-react";
 import Reveal from "./Reveal";
-import SectionHead from "./SectionHead";
 import { nav, site } from "@/lib/site";
 import { useSettings } from "@/lib/content";
 
@@ -46,128 +43,53 @@ function Youtube({ size, ...rest }: IconProps) {
   );
 }
 
-// Booking enquiry, shown at the end of the Spaces section.
-export function Hire() {
-  return (
-    <div className="hire" id="enquire">
-        <div className="hire__layout">
-          <div className="hire__intro">
-            <h3 className="hire__title" id="enquire-title">Booking a space</h3>
-            <p>
-              DASA&apos;s spaces may be made available for suitable performances, cultural events, educational
-              programmes, conferences and partner-led activities. Tell us what you have in mind and the team will get
-              back to you.
-            </p>
-          </div>
+const digits = (s: string) => s.replace(/[^\d+]/g, "");
 
-          <Reveal delay={0.1}>
-            <EnquiryForm
-              mode="main"
-              title="Make an enquiry"
-              intro="For venue hire and general questions. For a specific event, use the form on that event's page."
-            />
-          </Reveal>
-        </div>
-    </div>
-  );
-}
-
-function Value({ value, fallback }: { value: string | null; fallback: string }) {
-  return value ? <span>{value}</span> : <span className="tbc">{fallback}</span>;
-}
-
+/** Address and contacts from Admin > Site details. Only what has been filled in is shown. */
 export function Visit() {
   const st = useSettings();
-  const c = {
-    address: st.address || null,
-    mapsUrl: st.maps_url || null,
-    phone: st.phone || null,
-    whatsapp: st.whatsapp || null,
-    email: st.email || null,
-  };
-  return (
-    <section className="sec sec--dark" id="visit" aria-labelledby="visit-title">
-      <div className="container">
-        <div className="visit__layout">
-          <div>
-            <SectionHead id="visit-title" label="Visit" title="Dharwad, Karnataka" />
-            <Reveal delay={0.1}>
-              <ul className="contact-list">
-                <li className="contact-item">
-                  <span className="contact-item__icon" aria-hidden="true">
-                    <MapPin size={18} />
-                  </span>
-                  <div>
-                    <small>Address</small>
-                    <Value value={c.address} fallback={`${site.region} · full address to be added`} />
-                  </div>
-                </li>
-                <li className="contact-item">
-                  <span className="contact-item__icon" aria-hidden="true">
-                    <Phone size={18} />
-                  </span>
-                  <div>
-                    <small>Phone</small>
-                    <Value value={c.phone} fallback="To be added" />
-                  </div>
-                </li>
-                <li className="contact-item">
-                  <span className="contact-item__icon" aria-hidden="true">
-                    <MessageCircle size={18} />
-                  </span>
-                  <div>
-                    <small>WhatsApp</small>
-                    <Value value={c.whatsapp} fallback="To be added" />
-                  </div>
-                </li>
-                <li className="contact-item">
-                  <span className="contact-item__icon" aria-hidden="true">
-                    <Mail size={18} />
-                  </span>
-                  <div>
-                    <small>Email</small>
-                    <Value value={c.email} fallback="To be added" />
-                  </div>
-                </li>
-              </ul>
-            </Reveal>
-          </div>
+  const rows = [
+    st.address && { label: "Address", node: <span>{st.address}</span> },
+    st.phone && { label: "Phone", node: <a href={`tel:${digits(st.phone)}`}>{st.phone}</a> },
+    st.whatsapp && {
+      label: "WhatsApp",
+      node: (
+        <a href={`https://wa.me/${digits(st.whatsapp).replace("+", "")}`} target="_blank" rel="noreferrer">
+          {st.whatsapp}
+        </a>
+      ),
+    },
+    st.email && { label: "Email", node: <a href={`mailto:${st.email}`}>{st.email}</a> },
+  ].filter(Boolean) as { label: string; node: React.ReactNode }[];
 
-          <Reveal className="map-card" delay={0.1}>
-            <svg className="map-lines" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <g fill="none" stroke="rgba(243,238,229,.09)" strokeWidth="1">
-                {Array.from({ length: 14 }).map((_, i) => (
-                  <path key={`h${i}`} d={`M0 ${i * 32} H600`} />
-                ))}
-                {Array.from({ length: 20 }).map((_, i) => (
-                  <path key={`v${i}`} d={`M${i * 32} 0 V420`} />
-                ))}
-              </g>
-              <g fill="none" stroke="rgba(184,154,114,.35)" strokeWidth="6" strokeLinecap="round">
-                <path d="M-20 300 C 120 260, 200 330, 320 250 S 520 150, 640 190" />
-                <path d="M180 -20 C 220 120, 260 160, 300 250 S 360 380, 340 460" />
-              </g>
-              <g fill="none" stroke="rgba(243,238,229,.12)" strokeWidth="3">
-                <path d="M-20 120 C 140 140, 300 80, 640 110" />
-                <path d="M460 -20 C 430 140, 480 260, 420 460" />
-              </g>
-            </svg>
-            <div className="map-card__pin">
-              <span aria-hidden="true">
-                <ArchMark className="" />
-              </span>
-              <small>DASA · Dharwad</small>
-            </div>
-            <div className="map-card__foot">
-              <span>Map placeholder: Google Maps link to be added</span>
-              {c.mapsUrl && (
-                <a className="btn btn--light" href={c.mapsUrl} target="_blank" rel="noreferrer">
-                  Open in Maps <ArrowUpRight size={16} aria-hidden="true" />
-                </a>
-              )}
-            </div>
-          </Reveal>
-        </div>
+  return (
+    <section className="sec" id="visit" aria-labelledby="visit-title">
+      <div className="container visit2">
+        <Reveal>
+          <h2 id="visit-title">Visit us in Dharwad</h2>
+        </Reveal>
+        <Reveal className="visit2__side" delay={0.08}>
+          {rows.length > 0 && (
+            <dl>
+              {rows.map((r) => (
+                <div key={r.label}>
+                  <dt>{r.label}</dt>
+                  <dd>{r.node}</dd>
+                </div>
+              ))}
+            </dl>
+          )}
+          <div className="visit2__actions">
+            {st.maps_url && (
+              <a className="btn" href={st.maps_url} target="_blank" rel="noreferrer">
+                Open in Maps <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            )}
+            <a className={`btn ${st.maps_url ? "btn--ghost" : ""}`} href="#enquire">
+              Send an enquiry
+            </a>
+          </div>
+        </Reveal>
       </div>
     </section>
   );
@@ -176,81 +98,59 @@ export function Visit() {
 export function Footer({ onHome = true }: { onHome?: boolean }) {
   const href = (id: string) => (onHome ? `#${id}` : `/#${id}`);
   const st = useSettings();
-  const s = { instagram: st.instagram || null, facebook: st.facebook || null, youtube: st.youtube || null };
   const socials = [
-    { label: "Instagram", url: s.instagram, Icon: Instagram },
-    { label: "Facebook", url: s.facebook, Icon: Facebook },
-    { label: "YouTube", url: s.youtube, Icon: Youtube },
-  ];
+    { label: "Instagram", url: st.instagram, Icon: Instagram },
+    { label: "Facebook", url: st.facebook, Icon: Facebook },
+    { label: "YouTube", url: st.youtube, Icon: Youtube },
+  ].filter((s) => s.url);
   return (
-    <>
-      <section className="supporter" aria-label="Supported by">
-        <div className="container supporter__inner">
-          <p className="supporter__text">{site.supporterLine}</p>
-          <div className="supporter__logo">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logos/nnp-dark.png" alt={site.supporter} width={900} height={379} />
-          </div>
+    <footer className="footer">
+      <div className="container">
+        <div className="footer__giant" aria-hidden="true">
+          DASA
         </div>
-      </section>
-
-      <footer className="footer">
-        <div className="container">
-          <div className="footer__giant" aria-hidden="true">
-            DASA
-          </div>
-
-          <div className="footer__top">
-            <div>
-              <p className="display footer__cta">
-                See you at DASA.
-              </p>
-              <a className="btn btn--light" href={href("enquire")}>
-                Make an enquiry <ArrowUpRight size={16} aria-hidden="true" />
-              </a>
-            </div>
-            <div>
-              <h4>Explore</h4>
-              <ul>
-                {nav.map((n) => (
-                  <li key={n.id}>
-                    <a href={href(n.id)}>{n.label}</a>
-                  </li>
-                ))}
-                <li>
-                  <Link href="/trust/">The trust</Link>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <h4>{site.name}</h4>
-              <ul>
-                <li>{site.region}</li>
-                <li>Independent &amp; non-partisan</li>
-              </ul>
-              <h4 style={{ marginTop: 28 }}>Follow</h4>
-              <div className="socials">
-                {socials.map(({ label, url, Icon }) =>
-                  url ? (
-                    <a key={label} href={url} target="_blank" rel="noreferrer" aria-label={label}>
-                      <Icon size={18} />
-                    </a>
-                  ) : (
-                    <span key={label} title={`${label} link to be added`} aria-label={`${label} (link to be added)`}>
-                      <Icon size={18} aria-hidden="true" />
-                    </span>
-                  )
-                )}
-              </div>
-            </div>
-          </div>
-
-          <div className="footer__bottom">
-            <span>© {site.trustName}</span>
-            <Link href="/trust/">About the trust</Link>
-          </div>
+        <div className="footer__row">
+          <p className="footer__cta">See you at DASA.</p>
+          <ul className="footer__nav">
+            {nav.map((n) => (
+              <li key={n.id}>
+                <a href={href(n.id)}>{n.label}</a>
+              </li>
+            ))}
+            <li>
+              <Link href="/trust/">The trust</Link>
+            </li>
+          </ul>
         </div>
-      </footer>
-    </>
+        <div className="footer__funder">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logos/nnp-light.png" alt="" width={900} height={379} loading="lazy" />
+          <p>{site.supporterLine}</p>
+          {socials.length > 0 && (
+            <div className="socials">
+              {socials.map(({ label, url, Icon }) => (
+                <a key={label} href={url} target="_blank" rel="noreferrer" aria-label={label}>
+                  <Icon size={18} aria-hidden="true" />
+                </a>
+              ))}
+            </div>
+          )}
+        </div>
+        <div className="footer__bottom">
+          <span>© {site.trustName}</span>
+          <ul>
+            <li>
+              <Link href="/privacy/">Privacy and cookies</Link>
+            </li>
+            <li>
+              <Link href="/terms/">Terms of use</Link>
+            </li>
+            <li>
+              <Link href="/accessibility/">Accessibility</Link>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </footer>
   );
 }
