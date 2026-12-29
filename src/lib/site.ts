@@ -31,10 +31,9 @@ export const site = {
 };
 
 export const nav = [
+  { id: "whats-on", label: "What's On" },
   { id: "about", label: "About" },
   { id: "spaces", label: "Spaces" },
-  { id: "whats-on", label: "What's On" },
-  { id: "legacy", label: "Legacy" },
   { id: "gallery", label: "Gallery" },
   { id: "visit", label: "Visit" },
 ] as const;
@@ -172,7 +171,7 @@ export const galleryItems = [
   { photo: "yakshaganaPortrait", ratio: "tall" },
   { photo: "musicHarmonium", ratio: "square" },
   { photo: "schoolChoir", ratio: "square" },
-  { photo: "craftsPottery", ratio: "wide" },
+  { photo: "craftsClay", ratio: "wide" },
   { photo: "puppets", ratio: "square" },
   { photo: "children", ratio: "square" },
 ] as const;
