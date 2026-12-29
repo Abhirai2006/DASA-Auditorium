@@ -17,6 +17,7 @@ export type EventItem = {
   description: string[];
   registrationUrl?: string;
   organiser?: string;
+  presentedBy?: "dasa" | "hirer"; // DASA's own programme, or an event by a hirer
   accessibilityNotes?: string;
   sample?: boolean;
 };
@@ -53,7 +54,8 @@ export const events: EventItem[] = [
     description: [
       "Sample event description. This is where the full write-up of the performance will appear.",
     ],
-    organiser: "Presenting partner (sample)",
+    organiser: "Dance school (sample hirer)",
+    presentedBy: "hirer",
     sample: true,
   },
   {
@@ -108,7 +110,8 @@ export const events: EventItem[] = [
     category: "theatre",
     shortDescription: "A new play about letters, distance and the families who wait for them.",
     description: ["Sample event description. Cast, company, language and running time would be listed here."],
-    organiser: "Theatre company (sample)",
+    organiser: "Theatre company (sample hirer)",
+    presentedBy: "hirer",
     sample: true,
   },
   {
@@ -133,6 +136,8 @@ export const events: EventItem[] = [
     category: "showcases",
     shortDescription: "Students from schools across the district take the main stage.",
     description: ["Sample event description. Participating schools and the running order would appear here."],
+    organiser: "School (sample hirer)",
+    presentedBy: "hirer",
     sample: true,
   },
 ];
