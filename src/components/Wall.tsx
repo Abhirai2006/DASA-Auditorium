@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "lucide-react";
 import { drawFigure, drawSun, drawTree, type Kind } from "@/lib/folk";
 import { play } from "@/lib/drum";
+import { visit } from "@/lib/route";
 import { clamp, from, lerp, outExpo, seg, sheet, useFrame, wash } from "@/lib/useFrame";
 
 /**
@@ -41,6 +42,11 @@ export default function Wall() {
   // Hold the opening until the type and the wall are in, but never for long.
   useEffect(() => {
     let live = true;
+    if (visit.moved) {
+      // arriving from another page: the curtain has already set the scene
+      const q = window.setTimeout(() => setReady(true), 0);
+      return () => window.clearTimeout(q);
+    }
     const go = () => live && setReady(true);
     const img = new Image();
     img.src = "/wall/brick.webp";
@@ -55,11 +61,25 @@ export default function Wall() {
 
   const began = useRef(-1);
   const turnBy = useRef(0);
+  const look = useRef({ x: 0, y: 0 });
+  const lamp = useRef<HTMLDivElement>(null);
+  const leaves = useRef<HTMLDivElement>(null);
+  const petals = useRef<{ x: number; y: number; vx: number; vy: number; a: number; s: number; life: number }[]>([]);
 
   useFrame(
     sec,
-    ({ t, dt, p, vw, vh, still }) => {
+    ({ t, dt, p: raw, vw, vh, still }) => {
       if (!cv.current) return;
+      // the last screen of scrolling holds the hall while the art forms open over it
+      const p = still ? raw : clamp(raw * (vw >= 800 ? 460 / 360 : 420 / 320));
+      // the wall's layers shift a little with the pointer, each by its own amount
+      const eye = look.current;
+      const inside = mouse.current.x > -900;
+      eye.x = lerp(eye.x, inside ? mouse.current.x / vw - 0.5 : 0, 0.06);
+      eye.y = lerp(eye.y, inside ? mouse.current.y / vh - 0.5 : 0, 0.06);
+      if (lamp.current && !still) lamp.current.style.transform = `translate3d(${(eye.x + 0.5) * vw}px,${(eye.y + 0.5) * vh}px,0)`;
+      if (leaves.current && !still) leaves.current.style.translate = `${eye.x * 44}px ${eye.y * 26}px`;
+      if (title.current && !still) title.current.style.translate = `${eye.x * -10}px ${eye.y * -7}px`;
       if (ready && began.current < 0) began.current = t;
       if (wait.current && (began.current < 0 || t - began.current < 0.8)) {
         const o = sheet(wait.current);
@@ -165,11 +185,31 @@ export default function Wall() {
         const moving = Math.sin(gi * Math.PI);
         drawFigure(c, k, still ? 0.4 + i * 0.3 : a.t, {
           x, y, size: s, rot: turn * gi, color: PAINT, hop: a.y,
+          look: a.near > 0.02 ? clamp((mouse.current.x - a.sx) / (s * 0.8), -1, 1) * a.near : 0,
           flip: wide ? i === 3 || i === 8 : i === 3,
           walk: moving, phase: p * 90 + i, join: seg(gi, 0.75, 1),
         });
         c.restore();
       });
+
+      // ---- petals from a tapped figure
+      petals.current = petals.current.filter((q) => q.life > 0);
+      for (const q of petals.current) {
+        q.life -= dt / 1.3;
+        q.vy += 520 * dt;
+        q.x += q.vx * dt;
+        q.y += q.vy * dt;
+        q.a += q.vx * dt * 0.02;
+        c.save();
+        c.globalAlpha = clamp(q.life * 2);
+        c.fillStyle = PAINT;
+        c.translate(q.x, q.y);
+        c.rotate(q.a);
+        c.beginPath();
+        c.ellipse(0, 0, q.s, q.s * 0.42, 0, 0, TAU);
+        c.fill();
+        c.restore();
+      }
 
       // ---- the doorway and the hall behind it
       if (hall.current && box.current) {
@@ -212,7 +252,13 @@ export default function Wall() {
       if (d < bd) [best, bd] = [i, d];
     });
     if (best < 0) return;
-    cast.current[best].v = 135;
+    const hitOne = cast.current[best];
+    hitOne.v = 135;
+    for (let i = 0; i < 16; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
+      const v = 160 + Math.random() * 230;
+      petals.current.push({ x: hitOne.sx, y: hitOne.sy - 30, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: Math.random() * 6, s: 5 + Math.random() * 6, life: 1 });
+    }
     play(kinds[best]);
   };
 
@@ -225,7 +271,12 @@ export default function Wall() {
       aria-labelledby="wall-title"
       onPointerMove={(e) => {
         const r = cv.current?.getBoundingClientRect();
-        if (r) mouse.current = { x: e.clientX - r.left, y: e.clientY - r.top };
+        if (!r) return;
+        mouse.current = { x: e.clientX - r.left, y: e.clientY - r.top };
+        const { x, y } = mouse.current;
+        const near = cast.current.some((a) => Math.hypot(a.sx - x, a.sy - y) < r.height * 0.1);
+        if (near) e.currentTarget.dataset.cue = "Tap";
+        else delete e.currentTarget.dataset.cue;
       }}
       onPointerLeave={() => (mouse.current = { x: -999, y: -999 })}
       onPointerDown={hit}
@@ -233,7 +284,8 @@ export default function Wall() {
       <div className="wall__pin brick">
         <div ref={back} className="wall__back">
           <div className="wall__sun" aria-hidden="true" />
-          <div className="wall__leaves" aria-hidden="true" />
+          <div ref={lamp} className="wall__lamp" aria-hidden="true" />
+          <div ref={leaves} className="wall__leaves" aria-hidden="true" />
           <div ref={dusk} className="wall__dusk" aria-hidden="true" />
           <div className="wall__paint painted">
             <h1 id="wall-title" ref={title} className="wall__title">
