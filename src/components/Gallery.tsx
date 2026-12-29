@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useGallery } from "@/lib/content";
-import Pop from "./Pop";
+import Showcase from "./Showcase";
 import { lockScroll } from "./SmoothScroll";
 
 export default function Gallery() {
@@ -12,6 +12,14 @@ export default function Gallery() {
   const [dir, setDir] = useState(1);
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const film = useRef<HTMLUListElement>(null);
+  useEffect(() => {
+    const el = film.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && el.classList.add("is-in"), { threshold: 0.25 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
   const boxRef = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const galleryItems = useGallery();
@@ -59,22 +67,19 @@ export default function Gallery() {
   }, [index === null, close, go]);
 
   return (
-    <section className="sec" id="gallery" aria-labelledby="gallery-title">
-      <div className="container">
-        <div className="head">
-          <Pop id="gallery-title" text="Performances and people" />
-        </div>
-
-      </div>
-      <ul className="film" tabIndex={0} aria-label="Photographs, scroll sideways for more">
-        {galleryItems.map((g, i) => (
-          <li key={g.src}>
-            <button onClick={() => open(i)} aria-label={`Open photo: ${g.caption}`}>
-              {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
-              <img src={g.src} alt="" loading="lazy" decoding="async" />
-            </button>
-          </li>
-        ))}
+    <section className="gallery" id="gallery" aria-labelledby="gallery-title">
+      <Showcase photo={galleryItems[0]} onOpen={() => open(0)} />
+      <ul ref={film} className="film" tabIndex={0} aria-label="Photographs, scroll sideways for more">
+        {galleryItems.map((g, i) =>
+          i === 0 ? null : (
+            <li key={g.src} style={{ "--i": i - 1 } as React.CSSProperties}>
+              <button onClick={() => open(i)} data-cue="Open" aria-label={`Open photo: ${g.caption}`}>
+                {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
+                <img src={g.src} alt="" loading="lazy" decoding="async" />
+              </button>
+            </li>
+          )
+        )}
       </ul>
       {galleryItems.some((g) => g.credit?.endsWith("/ Unsplash")) && (
         <p className="container film__note">Representative photographs. DASA&apos;s own will replace them.</p>
