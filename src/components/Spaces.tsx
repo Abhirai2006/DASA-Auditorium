@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import Placeholder from "./Placeholder";
 import SectionHead from "./SectionHead";
 import { spaces } from "@/lib/site";
+import { Hire } from "./Visit";
 
 const art = {
   "main-auditorium": { art: "seats", tone: "terracotta" },
@@ -108,6 +109,8 @@ export default function Spaces() {
             </div>
           </div>
         </div>
+
+        <Hire />
       </div>
     </section>
   );
