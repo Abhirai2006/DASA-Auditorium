@@ -42,6 +42,7 @@ replaced with a plain colour so that the painted figures can be drawn there.
 - `src/lib/folk.ts`: the jointed folk figures, the tree and the sun, drawn in code
 - `src/lib/drum.ts`: the sounds played when a visitor taps a figure
 - `src/components/Wall.tsx`: the opening; `ArtStage.tsx`: art forms; `Walk.tsx`: spaces; `Frieze.tsx`: Dr. Sirur's story; `Lost.tsx`: the 404 page
+- `src/components/Curtain.tsx`: the transition between pages; `Touch.tsx`: parallax (`data-drift`), buttons that lean to the pointer, and the paint label (`data-cue`); `Showcase.tsx`: the first gallery photo's entrance
 - `public/wall/`: brick, paint wear, leaf shadow, plaster and border textures, all made for this site
 - `src/app/wall.css`: the current look; loads after `globals.css` and `sleek.css`
 - Font: Anek Latin by Ek Type (SIL Open Font License), self-hosted
