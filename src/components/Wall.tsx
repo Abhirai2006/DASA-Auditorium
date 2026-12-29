@@ -104,7 +104,6 @@ export default function Wall() {
   const lamp = useRef<HTMLDivElement>(null);
   const leaves = useRef<HTMLDivElement>(null);
   const art = useRef<HTMLImageElement | null>(null);
-  const petals = useRef<{ x: number; y: number; vx: number; vy: number; a: number; s: number; life: number }[]>([]);
 
   useFrame(
     sec,
@@ -225,25 +224,6 @@ export default function Wall() {
         c.restore();
       });
 
-      // ---- petals from a tapped figure
-      petals.current = petals.current.filter((q) => q.life > 0);
-      for (const q of petals.current) {
-        q.life -= dt / 1.3;
-        q.vy += 520 * dt;
-        q.x += q.vx * dt;
-        q.y += q.vy * dt;
-        q.a += q.vx * dt * 0.02;
-        c.save();
-        c.globalAlpha = clamp(q.life * 2);
-        c.fillStyle = PAINT;
-        c.translate(q.x, q.y);
-        c.rotate(q.a);
-        c.beginPath();
-        c.ellipse(0, 0, q.s, q.s * 0.42, 0, 0, TAU);
-        c.fill();
-        c.restore();
-      }
-
       // ---- the doorway and the hall behind it
       if (hall.current && box.current) {
         const hole = still ? 9999 : open <= 0 ? 0 : open * R * 0.97;
@@ -281,12 +261,8 @@ export default function Wall() {
     });
     if (best < 0) return;
     const hitOne = cast.current[best];
-    hitOne.v = 135;
-    for (let i = 0; i < 16; i++) {
-      const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
-      const v = 160 + Math.random() * 230;
-      petals.current.push({ x: hitOne.sx, y: hitOne.sy - 30, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: Math.random() * 6, s: 5 + Math.random() * 6, life: 1 });
-    }
+    // a small hop, and only from the ground, so quick clicks do not add up
+    if (hitOne.y === 0) hitOne.v = 85;
   };
 
   let li = 0;
