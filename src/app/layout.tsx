@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./sleek.css";
+import "./wall.css";
 import SmoothScroll from "@/components/SmoothScroll";
 import { pageMeta, SITE_URL } from "@/lib/meta";
 
@@ -24,6 +25,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN">
+      <head>
+        <link rel="preload" href="/fonts/anek-latin.woff2" as="font" type="font/woff2" crossOrigin="" />
+        <noscript>
+          <style>{".pop__l{opacity:1!important;transform:none!important}.wall__wait{display:none}.wall [data-l]{visibility:visible!important}.wall__side{opacity:1!important}"}</style>
+        </noscript>
+      </head>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
