@@ -22,7 +22,7 @@ export default function Walk() {
   const track = useRef<HTMLUListElement>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const band = useRef<HTMLDivElement>(null);
-  const memo = useRef({ x: 0, go: 0, ph: 0 });
+  const memo = useRef({ x: 0, go: 0, ph: 0, back: false });
 
   useFrame(
     sec,
@@ -36,7 +36,11 @@ export default function Walk() {
       const v = dt ? (x - m.x) / dt : 0;
       m.x = x;
       m.go = lerp(m.go, clamp(Math.abs(v) / 260), 0.12);
-      m.ph += (v / 26) * dt;
+      // Steps match the ground passing underneath, up to a brisk walk. When you
+      // scroll back up they turn round, so they always walk the way they face.
+      const size = cv.current.clientHeight * 0.0086;
+      m.ph += Math.min((Math.abs(v) * Math.PI) / (22 * size), 10.5) * dt;
+      if (Math.abs(v) > 60) m.back = v < 0;
       if (pinned)
         track.current.querySelectorAll<HTMLElement>(".room__view").forEach((v) => {
           const r = v.getBoundingClientRect();
@@ -50,8 +54,8 @@ export default function Walk() {
       const { c, w, h } = sheet(cv.current, 1.75);
       LEAD.forEach((k, i) =>
         drawFigure(c, k, t * 0.55 + i * 0.3, {
-          x: w * 0.5 + (i - 2) * h * 0.78, y: h - 2, size: h * (k === "child" ? 0.62 : 0.86), color: INK, gap: "#545a48",
-          walk: m.go, phase: m.ph + i * 1.3, flip: v < -20,
+          x: w * lerp(0.27, 0.68, p) + (2 - i) * h * 0.78, y: h - 2, size: h * (k === "child" ? 0.62 : 0.86), color: INK, gap: "#545a48",
+          walk: m.go, phase: m.ph + i * 1.3, flip: m.back,
         })
       );
     },
