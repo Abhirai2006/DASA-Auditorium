@@ -84,7 +84,7 @@ function Panel({ i }: { i: number }) {
 
 export default function Frieze() {
   return (
-    <section className="sec legacy3" id="legacy" aria-labelledby="legacy-title">
+    <section className="sec legacy3 edge" id="legacy" aria-labelledby="legacy-title">
       <div className="container">
         <div className="head">
           <Pop id="legacy-title" text="Dr. Annajirao Sirur" />
