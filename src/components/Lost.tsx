@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Header from "./Header";
 import { drawFigure, drawSun, drawTree, type Kind } from "@/lib/folk";
-import { play, warm } from "@/lib/sound";
 import { clamp, lerp, sheet, useFrame } from "@/lib/useFrame";
 
 const PAINT = "#f7ecdd";
@@ -61,8 +60,6 @@ export default function Lost() {
           const r = e.currentTarget.getBoundingClientRect();
           aim.current = { x: e.clientX - r.left, y: e.clientY - r.top };
         }}
-        onPointerEnter={() => warm(["lamp"])}
-        onPointerDown={() => play("lamp")}
       >
         <div className="painted lost__paint" aria-hidden="true">
           <span className="lost__num">404</span>
