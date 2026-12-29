@@ -1,16 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Check, Loader2 } from "lucide-react";
 import { programmes } from "@/lib/site";
-import { todayYmd } from "@/lib/events";
+import { formatLongDate, todayYmd } from "@/lib/events";
 import { useClientValue } from "@/lib/useClientValue";
 import { supabase } from "@/lib/supabase";
 
 // Fields follow section 5 of the content pack.
-// PREVIEW: submissions are not sent anywhere yet. In the next phase this posts to
-// Supabase and emails DASA's enquiry address (recipient still to be confirmed).
+// Enquiries are saved in Supabase and read in the admin page.
 
 type Mode = "main" | "event";
 type Values = Record<string, string | boolean>;
@@ -74,6 +74,7 @@ export default function EnquiryForm({
   intro: string;
 }) {
   const reduce = useReducedMotion();
+  const doneRef = useRef<HTMLHeadingElement>(null);
   const [values, setValues] = useState<Values>({ event: eventTitle ?? "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
@@ -126,6 +127,13 @@ export default function EnquiryForm({
     );
   };
 
+  // Move keyboard and screen-reader focus to the confirmation once it is on screen.
+  useEffect(() => {
+    if (status !== "done") return;
+    const t = window.setTimeout(() => doneRef.current?.focus({ preventScroll: true }), 450);
+    return () => window.clearTimeout(t);
+  }, [status]);
+
   const reset = () => {
     setValues({ event: eventTitle ?? "" });
     setErrors({});
@@ -148,22 +156,44 @@ export default function EnquiryForm({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
           >
-            <span className="form-success__icon" aria-hidden="true">
-              <Check size={26} />
-            </span>
-            <h4>Thank you, {v("name").split(" ")[0] || "and welcome"}.</h4>
-            <p className="muted">
-              Your enquiry has been received. The DASA team will get back to you on {v("email") || "your email"}
-              {v("phone") ? ` or ${v("phone")}` : ""}.
-            </p>
+            <motion.span
+              className="form-success__icon"
+              aria-hidden="true"
+              initial={reduce ? false : { scale: 0.4 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 320, damping: 16 }}
+            >
+              <Check size={28} />
+            </motion.span>
+            <h2 className="form-card__title" ref={doneRef} tabIndex={-1}>
+              Thank you, {v("name").trim().split(" ")[0]}. We have your enquiry.
+            </h2>
+            <p>The DASA team will reply by phone or email.</p>
+            <dl>
+              {(
+                [
+                  [mode === "event" ? "Event" : "Enquiry", mode === "event" ? v("event") : v("enquiryType")],
+                  ["Preferred date", v("preferredDate") && formatLongDate(v("preferredDate"))],
+                  ["Email", v("email")],
+                  ["Phone", v("phone")],
+                ] as const
+              )
+                .filter(([, value]) => value)
+                .map(([k, value]) => (
+                  <div key={k}>
+                    <dt>{k}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+            </dl>
             <button className="link-arrow" onClick={reset}>
               Send another enquiry <ArrowRight size={14} aria-hidden="true" />
             </button>
           </motion.div>
         ) : (
           <motion.div key="form" initial={false} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-            <h3>{title}</h3>
-            <p>{intro}</p>
+            <h2 className="form-card__title">{title}</h2>
+            {intro && <p>{intro}</p>}
             <form className="form" noValidate onSubmit={onSubmit}>
               <div className="form__row form__row--2">
                 <Field id={`${mode}-name`} label="Name" error={errors.name}>
@@ -256,8 +286,15 @@ export default function EnquiryForm({
               <div className={`field ${errors.consent ? "field--error" : ""}`}>
                 <label className="consent" htmlFor={`${mode}-consent`}>
                   <input type="checkbox" checked={Boolean(values.consent)} {...a11y("consent")} />
-                  <span>I agree to be contacted by DASA about this enquiry.</span>
+                  <span>
+                    I agree that DASA may use these details to reply to this enquiry, as explained in the{" "}
+                    <Link href="/privacy/" target="_blank">
+                      privacy notice
+                    </Link>
+                    .
+                  </span>
                 </label>
+                <p className="form__age">Under 18? Please ask a parent, guardian or teacher to send this for you.</p>
                 {errors.consent && (
                   <span className="field__error" id={`${mode}-consent-error`}>
                     {errors.consent}
