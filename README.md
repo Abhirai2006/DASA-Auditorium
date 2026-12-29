@@ -41,6 +41,7 @@ They are labelled as visualisations on the page. `hall.webp` was relit, and DASA
 
 - `src/lib/folk.ts`: the jointed folk figures, the tree and the sun, drawn in code
 - `src/lib/sound.ts`: plays a real recording for each art when a figure is tapped; clips and their sources are in `public/sounds/`
+- `src/lib/music.ts` and `src/components/MusicButton.tsx`: the background music (`public/sounds/raga.mp3`), off until a visitor turns it on
 - `src/components/Wall.tsx`: the opening; `ArtStage.tsx`: art forms; `Walk.tsx`: spaces; `Frieze.tsx`: Dr. Sirur's story; `Lost.tsx`: the 404 page
 - `src/components/Curtain.tsx`: the transition between pages; `Touch.tsx`: parallax (`data-drift`), buttons that lean to the pointer, and the paint label (`data-cue`); `Showcase.tsx`: the first gallery photo's entrance
 - `public/wall/`: brick, paint wear, leaf shadow, plaster and border textures, all made for this site
