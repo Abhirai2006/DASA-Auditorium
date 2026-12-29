@@ -8,7 +8,7 @@ import Spaces from "@/components/Spaces";
 import WhatsOn from "@/components/WhatsOn";
 import { Legacy, Principles } from "@/components/Story";
 import Gallery from "@/components/Gallery";
-import { Footer, Hire, Visit } from "@/components/Visit";
+import { Footer, Visit } from "@/components/Visit";
 import ToTop from "@/components/ToTop";
 import StatementBand from "@/components/StatementBand";
 import { photos } from "@/lib/photos";
@@ -24,13 +24,13 @@ export default function Home() {
         <ArtForms />
         <About />
         <WhatsOn />
+        <WhatsOn presenter="hirer" />
         <StatementBand photo={photos.heroYakshagana} line="More than a venue." sub="The auditorium is the space. The institution is the impact." />
         <Spaces />
         <Legacy />
         <Principles />
         <StatementBand photo={photos.schoolDance} line="A stage for every student." sub="School and college showcases, workshops and masterclasses." />
         <Gallery />
-        <Hire />
         <Visit />
       </main>
       <Footer />
