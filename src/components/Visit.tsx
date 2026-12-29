@@ -1,6 +1,7 @@
 "use client";
 
 import { Mail, MapPin, MessageCircle, Phone, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import { ArchMark } from "./BrandMark";
 import EnquiryForm from "./EnquiryForm";
 import Reveal from "./Reveal";
@@ -45,23 +46,18 @@ function Youtube({ size, ...rest }: IconProps) {
   );
 }
 
+// Booking enquiry, shown at the end of the Spaces section.
 export function Hire() {
   return (
-    <section className="sec" id="enquire" aria-labelledby="enquire-title">
-      <div className="container">
+    <div className="hire" id="enquire">
         <div className="hire__layout">
           <div className="hire__intro">
-            <SectionHead
-              id="enquire-title"
-              label="Enquiries"
-              title="Plan an event at DASA."
-              intro={
-                <p>
-                  Spaces may be made available for suitable performances, cultural events, educational programmes,
-                  conferences and partner-led activities. Tell us what you have in mind.
-                </p>
-              }
-            />
+            <h3 className="hire__title" id="enquire-title">Booking a space</h3>
+            <p>
+              DASA&apos;s spaces may be made available for suitable performances, cultural events, educational
+              programmes, conferences and partner-led activities. Tell us what you have in mind and the team will get
+              back to you.
+            </p>
           </div>
 
           <Reveal delay={0.1}>
@@ -72,8 +68,7 @@ export function Hire() {
             />
           </Reveal>
         </div>
-      </div>
-    </section>
+    </div>
   );
 }
 
@@ -191,12 +186,10 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
     <>
       <section className="supporter" aria-label="Supported by">
         <div className="container supporter__inner">
-          <p className="supporter__text">
-            DASA is made possible with the support of {site.supporter}.
-          </p>
+          <p className="supporter__text">{site.supporterLine}</p>
           <div className="supporter__logo">
-            <strong>{site.supporter}</strong>
-            <small>Logo placeholder</small>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logos/nnp-dark.png" alt={site.supporter} width={900} height={379} />
           </div>
         </div>
       </section>
@@ -224,6 +217,9 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
                     <a href={href(n.id)}>{n.label}</a>
                   </li>
                 ))}
+                <li>
+                  <Link href="/trust/">The trust</Link>
+                </li>
               </ul>
             </div>
             <div>
@@ -250,10 +246,8 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
           </div>
 
           <div className="footer__bottom">
-            <span>
-              © {new Date().getFullYear()} {site.name}, {site.city}
-            </span>
-            <span>Supported by {site.supporter}</span>
+            <span>© {site.trustName}</span>
+            <Link href="/trust/">About the trust</Link>
           </div>
         </div>
       </footer>
