@@ -12,7 +12,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres-545a48?style=flat-square&logo=supabase&logoColor=f7ecdd)](https://supabase.com)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-9c5239?style=flat-square&logo=cloudflare&logoColor=f7ecdd)](https://workers.cloudflare.com)
 
-[**View the site**](https://portfolio.dasa-auditorium.workers.dev/) &nbsp;·&nbsp; [Run it locally](#getting-started) &nbsp;·&nbsp; [Architecture](#architecture) &nbsp;·&nbsp; [Deploy](#deployment)
+[**View the site**](https://portfolio.dasa-auditorium.workers.dev/) &nbsp;·&nbsp; [Run it locally](#getting-started) &nbsp;·&nbsp; [Architecture](#architecture) &nbsp;·&nbsp; [How it works](#how-it-works) &nbsp;·&nbsp; [Deploy](#deployment)
 
 <br>
 
@@ -99,11 +99,11 @@ A lost figure carries a lamp and follows the pointer
 
 <div align="center">
 
-| For visitors | For DASA's staff |
+| Public site | Admin panel |
 | :--- | :--- |
-| Programme with filters, list and calendar views | Private admin page with email and password sign-in |
-| Main enquiry form, plus one on every event page | Add, edit, hide and delete events, with posters |
-| Real recordings for each art form | Mark each event as DASA's own or a hirer's |
+| Programme with filters, list and calendar views | Email and password sign-in through Supabase Auth |
+| Main enquiry form, plus one on every event page | Create, edit, hide and delete events, with posters |
+| Real recordings for each art form | Separate DASA's own events from hirers' events |
 | Optional background music, off by default | Manage gallery and art form photographs |
 | Animated transitions between sections and pages | Edit address, contacts, social links and an announcement |
 | Privacy, terms and accessibility pages | Read enquiries and mark them as replied or archived |
@@ -141,8 +141,8 @@ flowchart TB
 ```mermaid
 sequenceDiagram
     autonumber
-    actor Staff as DASA staff
-    participant Admin as Admin page
+    actor Staff as Admin user
+    participant Admin as Admin panel
     participant DB as Supabase
     participant Site as Public site
     actor Visitor
@@ -187,6 +187,23 @@ sequenceDiagram
 | Hidden events | No access | Read and write |
 | Enquiries | Send only | Read and write |
 | Files in the `media` bucket | Read | Read and write |
+
+</div>
+
+<h2 align="center" id="how-it-works">How it works</h2>
+
+<div align="center">
+
+| Part | Approach | Code |
+| :--- | :--- | :--- |
+| Folk figures | Small skeletons drawn on canvas. Arms use two fixed-length bones, and inverse kinematics brings hands to a drum, pipe or pot | [`folk.ts`](src/lib/folk.ts) |
+| Scroll scenes | One hook gives each section its scroll progress on every frame, and pauses when the section is off screen | [`useFrame.ts`](src/lib/useFrame.ts) |
+| Painted wall | A canvas and the title sit under a CSS mask made from the brick texture, so the paint looks worn into the wall | [`Wall.tsx`](src/components/Wall.tsx) |
+| Brushed edges | Clip paths built from summed sine waves, used for the doorway, the art forms and page transitions | [`useFrame.ts`](src/lib/useFrame.ts), [`Curtain.tsx`](src/components/Curtain.tsx) |
+| Auditorium screen | A canvas mapped onto the screen in the picture with a `matrix3d` transform | [`Wall.tsx`](src/components/Wall.tsx) |
+| Page transitions | Internal links are intercepted, the wall covers the screen, and the router moves on behind it | [`Curtain.tsx`](src/components/Curtain.tsx) |
+| Sound | Web Audio plays one recording at a time and lowers the background music while it does | [`sound.ts`](src/lib/sound.ts), [`music.ts`](src/lib/music.ts) |
+| Live content | Client hooks read from Supabase once per visit, and fall back to sample content | [`content.ts`](src/lib/content.ts) |
 
 </div>
 
@@ -237,13 +254,10 @@ npm run dev
 | Variable | Purpose |
 | :--- | :--- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Address of the Supabase project |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key, which is safe to expose in the browser |
 | `NEXT_PUBLIC_SITE_URL` | Public address of the site, used for link previews |
 
 </div>
-
-> [!CAUTION]
-> Use only the **publishable** key, which is designed to be public. Never put a Supabase secret or service-role key in this repository, in a `NEXT_PUBLIC_` variable or in the browser.
 
 <h3 align="center">Setting up Supabase</h3>
 
@@ -271,13 +285,10 @@ Databases created from an earlier version may also need [`supabase/grants.sql`](
 | :--- | :--- |
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
-| Static files | `out/`, set in `wrangler.jsonc` |
+| Static files | `out/`, set in `wrangler.jsonc`, which also stops Wrangler from setting up a server build |
 | Node.js | 22, set in `.nvmrc` |
 
 </div>
-
-> [!NOTE]
-> Keep `wrangler.jsonc` in the repository. Without it, Wrangler tries to set up a server build, which fails for a static export.
 
 <h2 align="center">Project structure</h2>
 
@@ -297,7 +308,7 @@ Databases created from an earlier version may also need [`supabase/grants.sql`](
 │   │   ├── Frieze.tsx    Dr. Sirur's story
 │   │   ├── Curtain.tsx   Transition between pages
 │   │   ├── Touch.tsx     Parallax and pointer reactions
-│   │   └── admin/        The staff admin page
+│   │   └── admin/        The admin panel
 │   └── lib/
 │       ├── folk.ts       The jointed figures, drawn in code
 │       ├── sound.ts      Recordings played when a figure is tapped
@@ -314,16 +325,6 @@ Databases created from an earlier version may also need [`supabase/grants.sql`](
 - Visitors who ask their device for less motion get a still version of every animated section.
 - No sound plays until a visitor asks for it, and the music choice is not stored.
 - The public pages set no advertising or tracking cookies, and there are no visitor analytics.
-
-<h2 align="center">Before launch</h2>
-
-- [ ] Replace each `<Blank>` in the privacy and accessibility pages, and have DASA approve all three policy pages
-- [ ] Add the trustees' names in `src/app/trust/page.tsx`
-- [ ] Add the capacity and equipment of each space in `src/lib/site.ts`
-- [ ] Fill in the contact details under **Admin → Site details**
-- [ ] Replace the representative photographs with DASA's own
-- [ ] Move the domain, hosting and database into DASA's name
-- [ ] Set `NEXT_PUBLIC_SITE_URL` to DASA's own domain
 
 <h2 align="center">Credits</h2>
 
