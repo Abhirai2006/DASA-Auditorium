@@ -37,6 +37,14 @@ export default function Walk() {
       m.x = x;
       m.go = lerp(m.go, clamp(Math.abs(v) / 260), 0.12);
       m.ph += (v / 26) * dt;
+      if (pinned)
+        track.current.querySelectorAll<HTMLElement>(".room__view").forEach((v) => {
+          const r = v.getBoundingClientRect();
+          if (r.right < 0 || r.left > vw) return;
+          const side = clamp((r.left + r.width / 2 - vw / 2) / vw, -1, 1);
+          const pic = v.firstElementChild as HTMLElement | null;
+          if (pic?.tagName === "IMG") pic.style.transform = `translate3d(${side * -7}%,0,0) scale(1.16)`;
+        });
       if (band.current) band.current.style.backgroundPositionX = `${-x}px`;
       if (!pinned) return;
       const { c, w, h } = sheet(cv.current, 1.75);
@@ -51,7 +59,7 @@ export default function Walk() {
   );
 
   return (
-    <section className="walk plaster" id="spaces" aria-labelledby="spaces-title">
+    <section className="walk plaster edge edge--sage" id="spaces" aria-labelledby="spaces-title">
       <div ref={sec} className="walk__run">
         <div className="walk__pin">
           <ul ref={track} className="walk__track">
