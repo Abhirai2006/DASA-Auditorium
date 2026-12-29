@@ -1,12 +1,11 @@
 import Header from "@/components/Header";
 import Announcement from "@/components/Announcement";
-import Hero from "@/components/Hero";
+import Wall from "@/components/Wall";
+import ArtStage from "@/components/ArtStage";
 import Programme from "@/components/Programme";
-import ParticleStage from "@/components/ParticleStage";
 import About from "@/components/About";
-import ArtForms from "@/components/ArtForms";
-import Spaces from "@/components/Spaces";
-import { Legacy } from "@/components/Story";
+import Walk from "@/components/Walk";
+import Frieze from "@/components/Frieze";
 import Gallery from "@/components/Gallery";
 import { Footer, Visit } from "@/components/Visit";
 
@@ -16,13 +15,12 @@ export default function Home() {
       <Announcement />
       <Header />
       <main id="main">
-        <Hero />
+        <Wall />
+        <ArtStage />
         <Programme />
-        <ParticleStage />
         <About />
-        <ArtForms />
-        <Spaces />
-        <Legacy />
+        <Walk />
+        <Frieze />
         <Gallery />
         <Visit />
       </main>
