@@ -18,12 +18,13 @@ export default function Folk({
     if (!cv.current) return;
     const { c, w, h } = sheet(cv.current);
     const s = Math.min(h * size, (w / kinds.length) * 1.35);
+    const side = Math.min(s * 0.48, w / 2); // room for an outstretched arm at each end
     kinds.forEach((k, i) => {
       const o = (hop.current[i] ??= { y: 0, v: 0 });
       o.v -= 420 * dt;
       o.y = Math.max(0, o.y + o.v * dt);
       if (o.y === 0) o.v = 0;
-      drawFigure(c, k, t * speed + i * 0.37, { x: ((i + 0.5) * w) / kinds.length, y: h - s * 0.05, size: s, color, gap, hop: o.y, flip: i % 3 === 2 });
+      drawFigure(c, k, t * speed + i * 0.37, { x: kinds.length > 1 ? side + ((w - side * 2) * i) / (kinds.length - 1) : w / 2, y: h - s * 0.05, size: s, color, gap, hop: o.y, flip: i % 3 === 2 });
     });
   });
   return (
