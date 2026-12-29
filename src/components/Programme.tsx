@@ -79,7 +79,7 @@ export default function Programme() {
   );
 
   return (
-    <section className="sec" id="whats-on" aria-labelledby="whats-on-title">
+    <section className="sec edge over" id="whats-on" aria-labelledby="whats-on-title">
       <div className="container">
         <div className="head">
           <Pop id="whats-on-title" text="What’s on" />
@@ -88,7 +88,13 @@ export default function Programme() {
           </Link>
         </div>
 
-        <div className="prog">
+        {upcoming.length === 0 && (
+          <div className="prog__none">
+            <p>The next events will be announced here</p>
+            <Folk kinds={["drummer", "dancer", "sitar", "yaksha", "piper", "kolata"]} color="#97402a" gap="#f3eee5" size={0.8} />
+          </div>
+        )}
+        <div className="prog" hidden={upcoming.length === 0}>
           <div className="prog__group">
             <div className="prog__side">
               <h3>Presented by DASA</h3>
