@@ -27,17 +27,24 @@ server build (OpenNext), which fails for this static site.
 | Static files served from | `out` (set in `wrangler.jsonc`) |
 | Node version | 22 (set by `.nvmrc`) |
 
-## Photographs
+## Photographs and building visuals
 
-The hero slideshow, "Coming up" carousel, art-form cards, event images and gallery use
-representative photographs from Unsplash (free under the Unsplash License), in
-`public/photos/`. None were taken at DASA. They are listed, with credits, in
-`src/lib/photos.ts`; replace them with DASA's own photographs as they arrive. The footer
-credits the photographers.
+Art-form, event and gallery photographs are representative ones from Unsplash (free under the
+Unsplash License), in `public/photos/`. None were taken at DASA. They are listed, with credits, in
+`src/lib/photos.ts`; replace them with DASA's own photographs as they arrive.
 
-## Fonts
+`public/building/` holds design visualisations of the DASA building by Ar. Santhosh K S, Earth & Ethos.
+They are labelled as visualisations on the page. In `hall.webp` the picture on the cinema screen was
+replaced with a plain colour so that the painted figures can be drawn there.
 
-Gambarino (headlines) and Switzer (text) from Fontshare, self-hosted in `public/fonts/`.
+## The painted wall
+
+- `src/lib/folk.ts`: the jointed folk figures, the tree and the sun, drawn in code
+- `src/lib/drum.ts`: the sounds played when a visitor taps a figure
+- `src/components/Wall.tsx`: the opening; `ArtStage.tsx`: art forms; `Walk.tsx`: spaces; `Frieze.tsx`: Dr. Sirur's story; `Lost.tsx`: the 404 page
+- `public/wall/`: brick, paint wear, leaf shadow, plaster and border textures, all made for this site
+- `src/app/wall.css`: the current look; loads after `globals.css` and `sleek.css`
+- Font: Anek Latin by Ek Type (SIL Open Font License), self-hosted
 
 ## Where things live
 
@@ -53,4 +60,3 @@ Gambarino (headlines) and Switzer (text) from Fontshare, self-hosted in `public/
 - Search `src` for `<Blank` and replace each marked blank in the privacy and accessibility pages with DASA's answer. DASA should approve all three policy pages.
 - Add the trustee names in `src/app/trust/page.tsx`.
 - Set `SITE_URL` in `src/lib/meta.ts` to DASA's own domain. It is used for link previews.
-- `src/app/sleek.css` holds the current look and loads after `globals.css`.
