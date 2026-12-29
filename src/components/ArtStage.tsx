@@ -4,7 +4,7 @@ import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { drawFigure, type Kind } from "@/lib/folk";
-import { play } from "@/lib/drum";
+import { play, warm } from "@/lib/sound";
 import { useHeroSlides } from "@/lib/content";
 import { photos, type PhotoKey } from "@/lib/photos";
 import { clamp, from, lerp, outExpo, seg, sheet, useFrame, wash } from "@/lib/useFrame";
@@ -102,6 +102,7 @@ export default function ArtStage() {
       className="arts"
       aria-labelledby="arts-title"
       id="art-forms"
+      onPointerEnter={() => warm(ARTS.map((a) => a.kind))}
       onPointerMove={(e) => {
         if (e.pointerType !== "mouse") return;
         look.current.tx = e.clientX / window.innerWidth - 0.5;
