@@ -1,3 +1,6 @@
+"use client";
+
+import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import Pop from "./Pop";
@@ -7,9 +10,28 @@ import { site } from "@/lib/site";
 
 // Copy follows the content pack, in the client's own words where possible.
 export default function About() {
+  // Holds in place while the next section slides over it, even when taller than the screen.
+  const sec = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = sec.current;
+    if (!el) return;
+    const fit = () => (el.style.top = `${Math.min(0, window.innerHeight - el.offsetHeight)}px`);
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
   return (
-    <section className="sec about__sec" aria-labelledby="about-title" id="about">
-      <Rangoli className="about__rangoli" />
+    <div className="lap">
+    <section ref={sec} className="sec about__sec" aria-labelledby="about-title" id="about">
+      <div className="about__float">
+        <div data-drift="-0.14">
+          <Rangoli className="about__rangoli" />
+        </div>
+      </div>
       <div className="container about">
         <Pop className="about__lead" id="about-title" by="word" text="A cultural institution for Dharwad, open to everyone" />
         <Reveal className="about__text" delay={0.08}>
@@ -33,5 +55,6 @@ export default function About() {
         </Reveal>
       </div>
     </section>
+    </div>
   );
 }
