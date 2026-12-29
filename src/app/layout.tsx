@@ -1,21 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./sleek.css";
 import SmoothScroll from "@/components/SmoothScroll";
+import { pageMeta, SITE_URL } from "@/lib/meta";
+
+const home = pageMeta(
+  "DASA Dharwad | Dr. Annajirao Sirur Auditorium",
+  "Dr. Annajirao Sirur Auditorium, Dharwad: a home for music, dance, theatre, talks, exhibitions and workshops.",
+  "/"
+);
 
 export const metadata: Metadata = {
-  title: {
-    default: "DASA Dharwad | Dr. Annajirao Sirur Auditorium",
-    template: "%s | DASA Dharwad",
-  },
-  description:
-    "Dr. Annajirao Sirur Auditorium, Dharwad: a cultural institution, a platform for opportunity and a catalyst for community development. Music, dance, theatre, talks, exhibitions and workshops.",
-  openGraph: {
-    title: "DASA Dharwad | Dr. Annajirao Sirur Auditorium",
-    description:
-      "More than a venue. A cultural institution for Dharwad, with an indoor auditorium, an open-air amphitheatre and spaces to rehearse, meet and exhibit.",
-    type: "website",
-    locale: "en_IN",
-  },
+  ...home,
+  metadataBase: new URL(SITE_URL),
+  alternates: undefined, // set per page
+  title: { default: "DASA Dharwad | Dr. Annajirao Sirur Auditorium", template: "%s | DASA Dharwad" },
 };
 
 export const viewport: Viewport = {
@@ -31,7 +30,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <SmoothScroll />
         {children}
-        <div className="grain" aria-hidden="true" />
       </body>
     </html>
   );
