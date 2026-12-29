@@ -12,7 +12,6 @@ let ctx: AudioContext | null = null;
 let gain: GainNode | null = null;
 let ready: Promise<void> | null = null;
 let rest = 0;
-let back = 0;
 
 const set = (s: State) => {
   state = s;
@@ -62,7 +61,6 @@ function onVisibility() {
 
 export async function toggleMusic() {
   window.clearTimeout(rest);
-  window.clearTimeout(back);
   if (state !== "off") {
     set("off");
     to(0, 0.7);
@@ -85,14 +83,4 @@ export async function toggleMusic() {
     ready = null;
     if (musicState() === "loading") set("off");
   }
-}
-
-/** Step back while a figure plays, then return. */
-export function duck(seconds: number) {
-  if (state !== "on") return;
-  window.clearTimeout(back);
-  to(LEVEL * 0.18, 0.12);
-  back = window.setTimeout(() => {
-    if (state === "on" && !document.hidden) to(LEVEL, 1.8);
-  }, Math.max(300, seconds * 1000 - 250));
 }
