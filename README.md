@@ -47,3 +47,10 @@ Gambarino (headlines) and Switzer (text) from Fontshare, self-hosted in `public/
 - `src/app/page.tsx`: the home page, in section order
 - `src/app/events/[slug]/page.tsx`: a page for each event, with its enquiry form
 - `src/app/globals.css`: all styling, with the DASA palette at the top
+
+## Before launch
+
+- Search `src` for `<Blank` and replace each marked blank in the privacy and accessibility pages with DASA's answer. DASA should approve all three policy pages.
+- Add the trustee names in `src/app/trust/page.tsx`.
+- Set `SITE_URL` in `src/lib/meta.ts` to DASA's own domain. It is used for link previews.
+- `src/app/sleek.css` holds the current look and loads after `globals.css`.
