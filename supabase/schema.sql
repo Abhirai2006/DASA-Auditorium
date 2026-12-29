@@ -139,3 +139,10 @@ create policy "admin delete media" on storage.objects for delete using (bucket_i
 -- 2. Run (with their email):
 --    insert into public.admins (user_id) select id from auth.users where email = 'staff@example.com'
 --    on conflict do nothing;
+
+-- ---------------------------------------------------------------------------
+-- Added later: whose event it is (DASA's own programme, or an event by a hirer).
+-- ---------------------------------------------------------------------------
+alter table public.events
+  add column if not exists presented_by text not null default 'dasa'
+  check (presented_by in ('dasa', 'hirer'));
