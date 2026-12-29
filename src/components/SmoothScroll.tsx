@@ -11,7 +11,7 @@ export default function SmoothScroll() {
     const lenis = new Lenis({
       duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      anchors: { offset: -72 },
+      anchors: true,
     });
 
     let frame = 0;
@@ -27,7 +27,7 @@ export default function SmoothScroll() {
     const scrollTo = (e: Event) => {
       const target = (e as CustomEvent<string | number>).detail;
       if (typeof target === "number") lenis.scrollTo(target, { duration: 1.8 });
-      else lenis.scrollTo(target, { offset: -72 });
+      else lenis.scrollTo(target);
     };
     window.addEventListener("dasa:scroll-stop", stop);
     window.addEventListener("dasa:scroll-start", start);
