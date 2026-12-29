@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useGallery } from "@/lib/content";
-import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import { lockScroll } from "./SmoothScroll";
 
@@ -13,6 +12,7 @@ export default function Gallery() {
   const [dir, setDir] = useState(1);
   const reduce = useReducedMotion();
   const closeRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
   const galleryItems = useGallery();
   const count = galleryItems.length;
@@ -42,6 +42,15 @@ export default function Gallery() {
       if (e.key === "Escape") close();
       if (e.key === "ArrowRight") go(1);
       if (e.key === "ArrowLeft") go(-1);
+      if (e.key === "Tab") {
+        // Keep keyboard focus inside the viewer while it is open.
+        const all = [...(boxRef.current?.querySelectorAll<HTMLElement>("button") ?? [])];
+        if (!all.length) return;
+        const at = all.indexOf(document.activeElement as HTMLElement);
+        const next = e.shiftKey ? (at <= 0 ? all.length - 1 : at - 1) : at === all.length - 1 ? 0 : at + 1;
+        e.preventDefault();
+        all[next].focus();
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -54,39 +63,28 @@ export default function Gallery() {
       <div className="container">
         <SectionHead
           id="gallery-title"
-          label="Gallery"
-          title="Performances & people"
-          intro={<p>Representative photographs of the performances and activities DASA will host. DASA&apos;s own photographs, including the building, will replace them.</p>}
+          title="Performances and people"
         />
 
-        <div className="gallery__grid">
-          {galleryItems.map((g, i) => (
-            <Reveal
-              key={g.src}
-              delay={(i % 4) * 0.05}
-              className={`gallery__item gallery__item--${["wide", "tall", "square", "square", "wide", "square", "square"][i % 7]}`}
-              style={{ position: "relative" }}
-            >
-              <button
-                onClick={() => open(i)}
-                aria-label={`Open photo: ${g.caption}`}
-                style={{ position: "absolute", inset: 0, width: "100%", textAlign: "left" }}
-                className="gallery__item"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
-                <img className="photo" src={g.src} alt="" loading="lazy" decoding="async" />
-                <span className="gallery__zoom" aria-hidden="true">
-                  <Maximize2 size={16} />
-                </span>
-              </button>
-            </Reveal>
-          ))}
-        </div>
       </div>
+      <ul className="film" tabIndex={0} aria-label="Photographs, scroll sideways for more">
+        {galleryItems.map((g, i) => (
+          <li key={g.src}>
+            <button onClick={() => open(i)} aria-label={`Open photo: ${g.caption}`}>
+              {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
+              <img src={g.src} alt="" loading="lazy" decoding="async" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {galleryItems.some((g) => g.credit?.endsWith("/ Unsplash")) && (
+        <p className="container film__note">Representative photographs. DASA&apos;s own will replace them.</p>
+      )}
 
       <AnimatePresence>
         {index !== null && (
           <motion.div
+            ref={boxRef}
             className="lightbox"
             role="dialog"
             aria-modal="true"
