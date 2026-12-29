@@ -34,13 +34,13 @@ Unsplash License), in `public/photos/`. None were taken at DASA. They are listed
 `src/lib/photos.ts`; replace them with DASA's own photographs as they arrive.
 
 `public/building/` holds design visualisations of the DASA building by Ar. Santhosh K S, Earth & Ethos.
-They are labelled as visualisations on the page. In `hall.webp` the picture on the cinema screen was
-replaced with a plain colour so that the painted figures can be drawn there.
+They are labelled as visualisations on the page. `hall.webp` was relit, and DASA's artwork
+(`screen.webp`) is shown on its cinema screen.
 
 ## The painted wall
 
 - `src/lib/folk.ts`: the jointed folk figures, the tree and the sun, drawn in code
-- `src/lib/drum.ts`: the sounds played when a visitor taps a figure
+- `src/lib/sound.ts`: plays a real recording for each art when a figure is tapped; clips and their sources are in `public/sounds/`
 - `src/components/Wall.tsx`: the opening; `ArtStage.tsx`: art forms; `Walk.tsx`: spaces; `Frieze.tsx`: Dr. Sirur's story; `Lost.tsx`: the 404 page
 - `src/components/Curtain.tsx`: the transition between pages; `Touch.tsx`: parallax (`data-drift`), buttons that lean to the pointer, and the paint label (`data-cue`); `Showcase.tsx`: the first gallery photo's entrance
 - `public/wall/`: brick, paint wear, leaf shadow, plaster and border textures, all made for this site
