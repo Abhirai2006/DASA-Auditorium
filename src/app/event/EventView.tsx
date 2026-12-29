@@ -35,7 +35,7 @@ export default function EventView() {
           <div className="container">
             <h1 className="display h3">Event not found</h1>
             <p className="muted" style={{ marginTop: 16 }}>
-              It may have been moved or removed. <Link href="/#whats-on">See all events</Link>.
+              It may have been moved or removed. <Link href="/whats-on/">See all events</Link>.
             </p>
           </div>
         </main>
@@ -66,7 +66,7 @@ export default function EventView() {
       <main id="main">
         <section className="event-hero">
           <div className="container">
-            <Link className="back-link" href="/#whats-on">
+            <Link className="back-link" href="/whats-on/">
               <ArrowLeft size={16} aria-hidden="true" /> All events
             </Link>
             <div className="event-hero__grid">
@@ -114,9 +114,6 @@ export default function EventView() {
           <div className="container">
             <div className="event-body">
               <div>
-                <Reveal>
-                  <span className="eyebrow">Event details</span>
-                </Reveal>
                 <Reveal delay={0.05}>
                   <ul className="fact-list" style={{ marginTop: 28 }}>
                     {facts.map(({ Icon, label, value }) => (
@@ -157,7 +154,7 @@ export default function EventView() {
               <div className="more-events">
                 <div className="whatson__bar">
                   <h2 className="display h3">More at DASA</h2>
-                  <Link className="link-arrow" href="/#whats-on">
+                  <Link className="link-arrow" href="/whats-on/">
                     See all events <ArrowRight size={14} aria-hidden="true" />
                   </Link>
                 </div>
