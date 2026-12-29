@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AdminApp from "@/components/admin/AdminApp";
+import "./admin.css";
 
 export const metadata: Metadata = { title: "Admin", robots: { index: false, follow: false } };
 
