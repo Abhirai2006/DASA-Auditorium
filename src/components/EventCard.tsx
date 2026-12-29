@@ -42,6 +42,9 @@ export default function EventCard({ event }: { event: EventItem }) {
             <MapPin size={14} aria-hidden="true" />
             <span>{event.space}</span>
           </li>
+          {event.presentedBy === "hirer" && event.organiser && (
+            <li className="event-card__org">Organised by {event.organiser}</li>
+          )}
         </ul>
       </div>
     </article>
