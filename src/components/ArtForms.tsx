@@ -1,59 +1,40 @@
-"use client";
-
-import { ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 import Reveal from "./Reveal";
-import SectionHead from "./SectionHead";
-import { scrollToId } from "./SmoothScroll";
 import { photos, type PhotoKey } from "@/lib/photos";
 
-// "Explore by art form": a row of photo cards. Each one filters What's On.
+// One strip of photographs; the one you point at (or tab to) opens out.
 const forms: { id: string; label: string; photo: PhotoKey }[] = [
+  { id: "dance", label: "Dance", photo: "danceDuet" },
   { id: "music", label: "Music", photo: "musicSitar" },
-  { id: "dance", label: "Dance", photo: "danceSolo" },
+  { id: "storytelling", label: "Yakshagana", photo: "yakshaganaPortrait" },
   { id: "theatre", label: "Theatre", photo: "theatreEnsemble" },
-  { id: "storytelling", label: "Yakshagana & storytelling", photo: "yakshaganaPortrait" },
-  { id: "showcases", label: "School & college showcases", photo: "schoolDance" },
-  { id: "workshops", label: "Workshops & masterclasses", photo: "workshopTabla" },
-  { id: "visual-arts", label: "Visual arts & crafts", photo: "craftsClay" },
+  { id: "showcases", label: "Schools", photo: "schoolDance" },
+  { id: "visual-arts", label: "Crafts", photo: "craftsPottery" },
 ];
-
-function showCategory(id: string) {
-  window.dispatchEvent(new CustomEvent("dasa:filter", { detail: id }));
-  scrollToId("whats-on");
-}
 
 export default function ArtForms() {
   return (
-    <section className="sec" aria-labelledby="artforms-title">
+    <section className="sec sec--tight" aria-labelledby="forms-title">
       <div className="container">
-        <SectionHead
-          id="artforms-title"
-          label="Programme"
-          title="Explore by art form"
-          intro={
-            <p>
-              Classical, folk and contemporary music and dance, theatre and Yakshagana, exhibitions, workshops, and a
-              stage for schools and colleges.
-            </p>
-          }
-        />
-      </div>
-      <div className="artforms" role="list">
-        {forms.map((f, i) => {
-          const ph = photos[f.photo];
-          return (
-            <Reveal key={f.id} role="listitem" className="artform-wrap" delay={(i % 4) * 0.06}>
-              <button className="artform" onClick={() => showCategory(f.id)} aria-label={`${f.label}: see events`}>
-                {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
-                <img src={ph.src} alt="" width={ph.w} height={ph.h} loading="lazy" decoding="async" />
-                <span className="artform__label">
-                  {f.label}
-                  <ArrowUpRight size={18} aria-hidden="true" />
-                </span>
-              </button>
-            </Reveal>
-          );
-        })}
+        <Reveal className="head">
+          <h2 id="forms-title">Find your art form</h2>
+        </Reveal>
+        <Reveal delay={0.08}>
+          <ul className="strip">
+            {forms.map((f) => {
+              const ph = photos[f.photo];
+              return (
+                <li key={f.id}>
+                  <Link href={`/whats-on/?category=${f.id}`} aria-label={`${f.label}: see events`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element -- static export; pre-sized WebP */}
+                    <img src={ph.src} alt="" width={ph.w} height={ph.h} loading="lazy" decoding="async" />
+                    <span>{f.label}</span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );
