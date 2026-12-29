@@ -4,7 +4,10 @@ import { useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring } from "framer-motion";
 import { ArrowRight } from "lucide-react";
+import Folk from "./Folk";
+import Pop from "./Pop";
 import Reveal from "./Reveal";
+import { kindFor } from "@/lib/folk";
 import { useEvents } from "@/lib/content";
 import { formatDay, formatTime, isPast, sortByDate, todayYmd, type EventItem } from "@/lib/events";
 import { photoFor } from "@/lib/photos";
@@ -54,7 +57,7 @@ export default function Programme() {
       {list.map((e) => {
         const d = formatDay(e.date);
         return (
-          <li key={e.slug}>
+          <Reveal as="li" key={e.slug} y={44}>
             <Link className="prog__row" href={`/event/?slug=${e.slug}`} onPointerEnter={enter(e)}>
               <span className="prog__date">
                 {d.day} {d.month}
@@ -69,7 +72,7 @@ export default function Programme() {
               {/* eslint-disable-next-line @next/next/no-img-element -- static export */}
               <img className="prog__thumb" src={e.poster ?? photoFor(e.category).src} alt="" loading="lazy" />
             </Link>
-          </li>
+          </Reveal>
         );
       })}
     </ul>
@@ -78,18 +81,19 @@ export default function Programme() {
   return (
     <section className="sec" id="whats-on" aria-labelledby="whats-on-title">
       <div className="container">
-        <Reveal className="head">
-          <h2 id="whats-on-title">What’s on</h2>
+        <div className="head">
+          <Pop id="whats-on-title" text="What’s on" />
           <Link className="link-arrow" href="/whats-on/">
             Full programme and calendar <ArrowRight size={16} aria-hidden="true" />
           </Link>
-        </Reveal>
+        </div>
 
         <div className="prog">
           <div className="prog__group">
             <div className="prog__side">
               <h3>Presented by DASA</h3>
               <p>Our own programme</p>
+              <Folk key={active ? kindFor[active.category] : "drummer"} className="prog__folk" kinds={[active ? (kindFor[active.category] ?? "dancer") : "drummer"]} color="#97402a" gap="#f3eee5" size={0.8} speed={active ? 1 : 0.6} />
             </div>
             {own.length ? rows(own) : <p className="prog__empty">New events are announced here first.</p>}
           </div>
