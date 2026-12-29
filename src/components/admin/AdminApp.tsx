@@ -63,7 +63,7 @@ export default function AdminApp() {
 
   const tabs: [Tab, string][] = [
     ["events", "Events"],
-    ["hero", "Hero slides"],
+    ["hero", "Art form photos"],
     ["gallery", "Gallery"],
     ["settings", "Site details"],
     ["enquiries", "Enquiries"],
@@ -88,7 +88,7 @@ export default function AdminApp() {
       </header>
       <main id="main" className="admin-main">
         {tab === "events" && <EventsAdmin />}
-        {tab === "hero" && <PhotosAdmin table="hero_slides" folder="hero" textField="label" textLabel="Label (e.g. Dance)" />}
+        {tab === "hero" && <PhotosAdmin table="hero_slides" folder="hero" textField="label" textLabel="Art form (Dance, Music, Yakshagana, Theatre, Craft or Schools)" />}
         {tab === "gallery" && <PhotosAdmin table="gallery" folder="gallery" textField="caption" textLabel="Caption" />}
         {tab === "settings" && <SettingsAdmin />}
         {tab === "enquiries" && <EnquiriesAdmin />}
@@ -504,7 +504,7 @@ function EventForm({
   );
 }
 
-// --- photos (hero slides and gallery) ---------------------------------------------
+// --- photos (art form photos and gallery) ---------------------------------------------
 
 type PhotoRow = { id: string; image_url: string; sort: number; credit: string | null } & Record<string, unknown>;
 
