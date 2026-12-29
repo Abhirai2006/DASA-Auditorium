@@ -38,7 +38,27 @@ function ymd(y: number, m: number, d: number) {
   return `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
 
-export default function WhatsOn() {
+const COPY = {
+  dasa: {
+    id: "whats-on",
+    cls: "sec sec--paper",
+    label: "What’s On · DASA Presents",
+    title: "Our programme",
+    intro:
+      "Music, dance, theatre, talks, exhibitions and workshops curated and presented by DASA. Open any event for details or to send a question.",
+  },
+  hirer: {
+    id: "hosted",
+    cls: "sec",
+    label: "Hosted at DASA",
+    title: "Events by hirers",
+    intro:
+      "Events organised by groups and institutions that hire DASA’s spaces. Each event is the responsibility of its organiser, including tickets, entry and music licences. Please contact the organiser directly about these.",
+  },
+} as const;
+
+export default function WhatsOn({ presenter = "dasa" }: { presenter?: "dasa" | "hirer" }) {
+  const copy = COPY[presenter];
   const reduce = useReducedMotion();
   const today = useClientValue<string | null>(todayYmd, null);
   const [category, setCategory] = useState<string>("all");
@@ -50,11 +70,16 @@ export default function WhatsOn() {
       setCategory((e as CustomEvent<string>).detail);
       setView("list");
     };
+    if (presenter !== "dasa") return;
     window.addEventListener("dasa:filter", onFilter);
     return () => window.removeEventListener("dasa:filter", onFilter);
-  }, []);
+  }, [presenter]);
 
-  const events = useEvents();
+  const allEvents = useEvents();
+  const events = useMemo(
+    () => allEvents.filter((e) => (e.presentedBy ?? "dasa") === presenter),
+    [allEvents, presenter]
+  );
   const sorted = useMemo(() => sortByDate(events), [events]);
   const upcomingAll = today ? sorted.filter((e) => !isPast(e, today)) : sorted;
   const past = today ? sorted.filter((e) => isPast(e, today)).reverse() : [];
@@ -72,19 +97,17 @@ export default function WhatsOn() {
 
   const [featured, ...rest] = upcoming;
 
+  // No hirer events at all: leave the block out rather than show an empty section.
+  if (presenter === "hirer" && events.length === 0) return null;
+
   return (
-    <section className="sec sec--paper" id="whats-on" aria-labelledby="whatson-title">
+    <section className={copy.cls} id={copy.id} aria-labelledby={`${copy.id}-title`}>
       <div className="container">
         <SectionHead
-          id="whatson-title"
-          label="What’s On"
-          title="Programme"
-          intro={
-            <p>
-              Music, dance, theatre, talks, exhibitions and workshops. Events are added by the DASA team as they are
-              confirmed. Open any event for details or to send a question.
-            </p>
-          }
+          id={`${copy.id}-title`}
+          label={copy.label}
+          title={copy.title}
+          intro={<p>{copy.intro}</p>}
         />
 
         {hasSamples && (
@@ -115,7 +138,7 @@ export default function WhatsOn() {
             ))}
           </div>
 
-          <LayoutGroup id="view-toggle">
+          <LayoutGroup id={`view-toggle-${presenter}`}>
             <div className="view-toggle" role="group" aria-label="View">
               {(
                 [
