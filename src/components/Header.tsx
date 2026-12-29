@@ -12,7 +12,6 @@ export default function Header({ onHome = true }: { onHome?: boolean }) {
   const [solid, setSolid] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
-  const lastY = useRef(0);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const reduce = useReducedMotion();
 
@@ -21,18 +20,15 @@ export default function Header({ onHome = true }: { onHome?: boolean }) {
   // Glass tone follows the section under the header.
   useEffect(() => {
     const onScroll = () => {
-      const y = window.scrollY;
-      // Stay transparent over the photo hero; go solid once past it.
       // Light glass over ivory sections; dark glass over photos and dark/coloured sections.
       const header = document.querySelector<HTMLElement>(".header");
       const under = document
         .elementsFromPoint(window.innerWidth / 2, 44)
         .find((el) => !header?.contains(el) && !el.closest(".mobile-menu"));
       const dark = under?.closest(
-        ".hero, .featured-band, .statement, .sec--dark, .sec--olive, .sec--terra, .footer, .event-hero"
+        ".hero, .stage, .sec--dark, .sec--terra, .footer, .event-hero"
       );
-      setSolid(y > 60 && !dark);
-      lastY.current = y;
+      setSolid(!dark);
     };
     // Check on every frame while scrolling, plus once after it settles (smooth scroll eases on).
     let raf = 0;
@@ -149,7 +145,6 @@ export default function Header({ onHome = true }: { onHome?: boolean }) {
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.25 + i * 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
                 >
-                  <small>{String(i + 1).padStart(2, "0")}</small>
                   {n.label}
                 </motion.a>
               ))}
