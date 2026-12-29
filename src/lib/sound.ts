@@ -1,6 +1,7 @@
 // Real recordings, one for each art. Nothing plays until a visitor taps a
 // figure. All are CC0 from freesound.org; the list is in public/sounds/CREDITS.md.
 import type { Kind } from "./folk";
+import { duck } from "./music";
 
 const CLIPS: Record<Kind, string[]> = {
   dancer: ["dance"], // spoken solkattu, with ankle bells
@@ -77,6 +78,7 @@ export async function play(kind: Kind) {
     gain.gain.value = 0.85;
     src.connect(gain).connect(ctx.destination);
     src.start();
+    duck(buf.duration);
     now = { src, gain };
     src.onended = () => {
       if (now?.src === src) now = null;
