@@ -218,6 +218,7 @@ type EventRow = {
   poster_url: string | null;
   registration_url: string | null;
   organiser: string | null;
+  presented_by: "dasa" | "hirer";
   accessibility_notes: string | null;
   published: boolean;
 };
@@ -236,6 +237,7 @@ const blankEvent = (): EventRow => ({
   poster_url: null,
   registration_url: null,
   organiser: null,
+  presented_by: "dasa",
   accessibility_notes: null,
   published: true,
 });
@@ -429,7 +431,16 @@ function EventForm({
             ))}
           </select>
         </Field>
-        <Field label="Presented by">
+        <Field label="Whose event is it?" hint="Hirer events are listed under 'Events by hirers'">
+          <select
+            value={v.presented_by ?? "dasa"}
+            onChange={(e) => set("presented_by", e.target.value as "dasa" | "hirer")}
+          >
+            <option value="dasa">DASA&apos;s own programme</option>
+            <option value="hirer">Event by a hirer</option>
+          </select>
+        </Field>
+        <Field label={v.presented_by === "hirer" ? "Organiser (hirer)" : "Presented by"}>
           <input value={v.organiser ?? ""} onChange={(e) => set("organiser", nullable(e.target.value))} />
         </Field>
       </div>
