@@ -26,7 +26,7 @@ export default function Header({ onHome = true }: { onHome?: boolean }) {
         .elementsFromPoint(window.innerWidth / 2, 44)
         .find((el) => !header?.contains(el) && !el.closest(".mobile-menu"));
       const dark = under?.closest(
-        ".hero, .stage, .sec--dark, .sec--terra, .footer, .event-hero"
+        ".wall, .arts, .walk, .lost, .sec--dark, .footer, .event-hero"
       );
       setSolid(!dark);
     };
