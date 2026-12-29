@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import {
@@ -41,17 +41,13 @@ function ymd(y: number, m: number, d: number) {
 const COPY = {
   dasa: {
     id: "whats-on",
-    cls: "sec sec--paper",
-    label: "What’s On · DASA Presents",
-    title: "Our programme",
+    title: "Presented by DASA",
     intro:
       "Music, dance, theatre, talks, exhibitions and workshops curated and presented by DASA. Open any event for details or to send a question.",
   },
   hirer: {
     id: "hosted",
-    cls: "sec",
-    label: "Hosted at DASA",
-    title: "Events by hirers",
+        title: "Events by hirers",
     intro:
       "Events organised by groups and institutions that hire DASA’s spaces. Each event is the responsibility of its organiser, including tickets, entry and music licences. Please contact the organiser directly about these.",
   },
@@ -61,19 +57,11 @@ export default function WhatsOn({ presenter = "dasa" }: { presenter?: "dasa" | "
   const copy = COPY[presenter];
   const reduce = useReducedMotion();
   const today = useClientValue<string | null>(todayYmd, null);
-  const [category, setCategory] = useState<string>("all");
   const [view, setView] = useState<"list" | "calendar">("list");
-
-  // Programme tiles elsewhere on the page can set the filter.
-  useEffect(() => {
-    const onFilter = (e: Event) => {
-      setCategory((e as CustomEvent<string>).detail);
-      setView("list");
-    };
-    if (presenter !== "dasa") return;
-    window.addEventListener("dasa:filter", onFilter);
-    return () => window.removeEventListener("dasa:filter", onFilter);
-  }, [presenter]);
+  // Start from ?category=… when the visitor came from an art form; then follow their clicks.
+  const fromUrl = useClientValue<string>(() => new URLSearchParams(window.location.search).get("category") ?? "all", "all");
+  const [picked, setCategory] = useState<string | null>(null);
+  const category = picked ?? (programmes.some((p) => p.id === fromUrl) ? fromUrl : "all");
 
   const allEvents = useEvents();
   const events = useMemo(
@@ -101,11 +89,10 @@ export default function WhatsOn({ presenter = "dasa" }: { presenter?: "dasa" | "
   if (presenter === "hirer" && events.length === 0) return null;
 
   return (
-    <section className={copy.cls} id={copy.id} aria-labelledby={`${copy.id}-title`}>
+    <section className="sec" id={copy.id} aria-labelledby={`${copy.id}-title`}>
       <div className="container">
         <SectionHead
           id={`${copy.id}-title`}
-          label={copy.label}
           title={copy.title}
           intro={<p>{copy.intro}</p>}
         />
