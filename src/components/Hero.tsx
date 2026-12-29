@@ -1,17 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Pause, Play } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
 import { useHeroSlides } from "@/lib/content";
 import { site } from "@/lib/site";
 
 const DURATION = 6500; // ms per slide
 
-/**
- * Full-screen photo slideshow. Slides crossfade with a slow zoom; the art-form
- * labels below double as progress bars and let visitors jump between slides.
- * Pauses while the tab is hidden or the visitor is using the controls.
- */
+/** Full-screen photo slideshow with a pause button and one marker per slide. */
 export default function Hero() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -20,17 +17,20 @@ export default function Hero() {
 
   const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
 
-  useEffect(() => {
-    if (paused) return;
-    const t = window.setTimeout(() => go(index + 1), DURATION);
-    return () => window.clearTimeout(t);
-  }, [index, paused, go]);
+  // Visitors who ask for less motion get a still photo; they can still change slides.
+  const reduce = useReducedMotion();
 
   useEffect(() => {
-    const onVis = () => setPaused(document.hidden);
-    document.addEventListener("visibilitychange", onVis);
-    return () => document.removeEventListener("visibilitychange", onVis);
-  }, []);
+    if (paused || reduce || count < 2) return;
+    const t = window.setInterval(() => {
+      if (!document.hidden) go(index + 1);
+    }, DURATION);
+    return () => window.clearInterval(t);
+  }, [index, paused, reduce, count, go]);
+
+  // Credit photos DASA uploads; the stock photos don't need one here.
+  const credit = heroSlides[index]?.credit;
+  const uploadedCredit = credit && !credit.endsWith("/ Unsplash") ? credit : null;
 
   return (
     <section className="hero" id="top" aria-label="Introduction">
@@ -53,49 +53,33 @@ export default function Hero() {
       <div className="hero__shade" aria-hidden="true" />
 
       <div className="container hero__content">
-        <p className="hero__kicker">Dharwad, Karnataka</p>
         <h1 className="hero__title">{site.name}</h1>
-        <p className="hero__sub">
-          A home for music, dance, theatre, learning and community, with an indoor auditorium and an open-air
-          amphitheatre.
-        </p>
+        <p className="hero__sub">A home for music, dance, theatre and learning in Dharwad.</p>
         <div className="hero__actions">
           <a className="btn" href="#whats-on">
-            What&apos;s on <ArrowRight size={16} aria-hidden="true" />
-          </a>
-          <a className="btn btn--ghost" href="#enquire">
-            Hire the venue
+            See what&apos;s on <ArrowRight size={16} aria-hidden="true" />
           </a>
         </div>
       </div>
 
-      <div
-        className="container hero__nav"
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        onFocus={() => setPaused(true)}
-        onBlur={() => setPaused(false)}
-      >
+      <div className="container hero__nav">
+        <button className="hero__pause" onClick={() => setPaused((v) => !v)} aria-label={paused ? "Play slideshow" : "Pause slideshow"}>
+          <span className={paused ? "" : "is-on"} aria-hidden="true"><Pause size={16} /></span>
+          <span className={paused ? "is-on" : ""} aria-hidden="true"><Play size={16} /></span>
+        </button>
         <ol className="hero__tabs" aria-label="Slides">
           {heroSlides.map((s, i) => (
             <li key={s.src}>
               <button
-                className={`hero__tab ${i === index ? "is-active" : ""} ${paused && i === index ? "is-paused" : ""}`}
+                className={`hero__tab ${i === index ? "is-active" : ""}`}
+                aria-label={s.label ? `Show ${s.label}` : `Show slide ${i + 1}`}
                 aria-current={i === index ? "true" : undefined}
                 onClick={() => go(i)}
-                style={{ "--dur": `${DURATION}ms` } as React.CSSProperties}
-              >
-                <span className="hero__bar" aria-hidden="true">
-                  <i key={i === index ? `on-${index}` : "off"} />
-                </span>
-                {s.label}
-              </button>
+              />
             </li>
           ))}
         </ol>
-        <p className="hero__credit">
-          {heroSlides[index]?.credit ? `Photo: ${heroSlides[index].credit}` : ""}
-        </p>
+        {uploadedCredit && <p className="hero__credit">Photo: {uploadedCredit}</p>}
       </div>
     </section>
   );
