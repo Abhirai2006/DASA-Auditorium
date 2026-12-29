@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { photos } from "@/lib/photos";
 import Reveal from "./Reveal";
 import ParallaxPhoto from "./ParallaxPhoto";
@@ -44,11 +45,15 @@ export default function About() {
                   <dd>{s.kind}</dd>
                 </div>
               ))}
-              <div>
-                <dt>Supported by</dt>
-                <dd>{site.supporter}</dd>
-              </div>
             </dl>
+            <div className="funder">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logos/nnp-dark.png" alt={site.supporter} width={900} height={379} />
+              <p>{site.supporterLine}</p>
+              <Link className="link-arrow" href="/trust/">
+                About the trust
+              </Link>
+            </div>
           </Reveal>
         </div>
       </div>
