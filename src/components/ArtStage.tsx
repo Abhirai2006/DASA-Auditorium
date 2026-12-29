@@ -3,20 +3,13 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { drawFigure, type Kind } from "@/lib/folk";
+import { drawFigure } from "@/lib/folk";
 import { useHeroSlides } from "@/lib/content";
-import { photos, type PhotoKey } from "@/lib/photos";
+import { photos } from "@/lib/photos";
+import { ARTS } from "@/lib/arts";
 import { clamp, from, lerp, outExpo, seg, sheet, useFrame, wash } from "@/lib/useFrame";
 
-// One screen for each art form: its colour, its painted figure, its photograph.
-const ARTS: { id: string; word: string; kind: Kind; photo: PhotoKey; bg: string; ink: string; say: string }[] = [
-  { id: "dance", word: "Dance", kind: "dancer", photo: "danceDuet", bg: "#8d2a22", ink: "#f7ecdd", say: "Classical, folk and contemporary" },
-  { id: "music", word: "Music", kind: "sitar", photo: "musicSitar", bg: "#424a38", ink: "#f7ecdd", say: "In a city known for its music" },
-  { id: "storytelling", word: "Yakshagana", kind: "yaksha", photo: "yakshaganaPortrait", bg: "#dd9f36", ink: "#2b1409", say: "And other storytelling traditions" },
-  { id: "theatre", word: "Theatre", kind: "actor", photo: "theatreEnsemble", bg: "#1d3a42", ink: "#f7ecdd", say: "Local and visiting companies" },
-  { id: "visual-arts", word: "Craft", kind: "potter", photo: "craftsPottery", bg: "#a4553a", ink: "#f7ecdd", say: "Room for artists and artisans to be seen" },
-  { id: "showcases", word: "Schools", kind: "child", photo: "schoolDance", bg: "#2c1a12", ink: "#f7ecdd", say: "A real stage for students" },
-];
+// One screen for each art form: its colour, its painted figure, its photograph (src/lib/arts.ts).
 const N = ARTS.length;
 
 export default function ArtStage() {
