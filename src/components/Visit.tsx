@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import Folk from "./Folk";
+import Pop from "./Pop";
 import Reveal from "./Reveal";
 import { nav, site } from "@/lib/site";
 import { useSettings } from "@/lib/content";
@@ -65,9 +67,7 @@ export function Visit() {
   return (
     <section className="sec" id="visit" aria-labelledby="visit-title">
       <div className="container visit2">
-        <Reveal>
-          <h2 id="visit-title">Visit us in Dharwad</h2>
-        </Reveal>
+        <Pop id="visit-title" text="Visit us in Dharwad" />
         <Reveal className="visit2__side" delay={0.08}>
           {rows.length > 0 && (
             <dl>
@@ -104,11 +104,14 @@ export function Footer({ onHome = true }: { onHome?: boolean }) {
     { label: "YouTube", url: st.youtube, Icon: Youtube },
   ].filter((s) => s.url);
   return (
-    <footer className="footer">
-      <div className="container">
-        <div className="footer__giant" aria-hidden="true">
+    <footer className="footer brick">
+      <div className="footer__top">
+        <Folk className="footer__folk" kinds={["kolata", "drummer", "dancer", "yaksha", "piper", "child"]} size={0.8} />
+        <div className="footer__giant painted" aria-hidden="true">
           DASA
         </div>
+      </div>
+      <div className="container">
         <div className="footer__row">
           <p className="footer__cta">See you at DASA.</p>
           <ul className="footer__nav">
